@@ -1,0 +1,1475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C0C10;--bg2:#13131A;--bg3:#1A1A24;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#F0EFF8;--text2:#9997B0;--text3:#5A5870;--accent:#7F6FE8;--accent2:#9D90F0;--ag:rgba(127,111,232,0.15);--green:#2ECC8A;--gbg:rgba(46,204,138,0.1);--gborder:rgba(46,204,138,0.25);--amber:#F0A04B;--abg:rgba(240,160,75,0.1);--aborder:rgba(240,160,75,0.3);--red:#E8605A;--rbg:rgba(232,96,90,0.1);--rborder:rgba(232,96,90,0.3);--teal:#4BC4D4;--tbg:rgba(75,196,212,0.1);--purple:#9D70E8;--pbg:rgba(157,112,232,0.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;font-size:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,16,0.96);backdrop-filter:blur(20px);z-index:200;gap:10px}
+.logo{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:-0.5px;flex-shrink:0}.logo span{color:var(--accent2)}
+.nav-tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3px}
+.nav-tab{padding:5px 12px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text3);transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.nav-tab.active{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.top-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.brief-wrap{position:relative}
+.brief-btn{font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.brief-btn:hover{border-color:var(--accent);color:var(--accent2);background:var(--ag)}
+.brief-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:5px;z-index:300;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,0.6)}
+.brief-menu.open{display:block}
+.brief-mi{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;cursor:pointer;transition:background 0.15s;font-size:12px}
+.brief-mi:hover{background:var(--bg3)}
+.bmi-t{font-weight:500;color:var(--text);display:block}
+.bmi-s{font-size:11px;color:var(--text3)}
+.ai-pill{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--gborder);color:var(--green);background:var(--gbg);display:flex;align-items:center;gap:4px}
+.ai-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.date-pill{font-size:11px;color:var(--text3);background:var(--bg2);border:1px solid var(--border);padding:4px 9px;border-radius:6px}
+.save-ind{font-size:10px;color:var(--text3);transition:all 0.3s}
+.save-ind.saving{color:var(--amber)}
+.save-ind.saved{color:var(--green)}
+.main{display:none;padding:18px 20px;max-width:860px;margin:0 auto;width:100%;position:relative;z-index:1}
+.main.active{display:block;animation:fi 0.2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.sl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sl::after{content:'';flex:1;height:1px;background:var(--border)}
+/* LOADING */
+#loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:12px}
+.loading-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px}.loading-logo span{color:var(--accent2)}
+.loading-bar{width:140px;height:2px;background:var(--border);border-radius:2px;overflow:hidden}
+.loading-fill{height:100%;background:var(--accent);border-radius:2px;animation:lp 1.2s ease-in-out infinite}
+@keyframes lp{0%{width:0%;margin-left:0}50%{width:60%;margin-left:20%}100%{width:0%;margin-left:100%}}
+/* DAY NAV */
+.day-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 14px}
+.day-nav-center{text-align:center}
+.day-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:2px}
+.day-date{font-family:'Syne',sans-serif;font-size:14px;font-weight:600}
+.day-date.today{color:var(--accent2)}
+.day-arrow{width:30px;height:30px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:14px;transition:all 0.15s;display:flex;align-items:center;justify-content:center}
+.day-arrow:hover{border-color:var(--border2);color:var(--text)}
+.day-arrow:disabled{opacity:0.3;cursor:not-allowed}
+/* FOCUS */
+.focus-hl{font-family:'Syne',sans-serif;font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-0.5px;margin-bottom:12px}
+.focus-hl em{color:var(--accent2);font-style:normal}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.chip{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);background:var(--bg2)}
+.chip.warn{border-color:var(--aborder);color:var(--amber);background:var(--abg)}
+.chip.ok{border-color:var(--gborder);color:var(--green);background:var(--gbg)}
+/* ACTIVE CARD */
+.active-card{background:var(--bg2);border:1px solid var(--accent);border-radius:16px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.active-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.card-ey{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:500;color:var(--accent2);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+.title-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px}
+.udot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 5px var(--amber);flex-shrink:0;margin-top:6px;display:none}
+.card-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-0.3px}
+.card-why{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;border-left:2px solid var(--border2);padding-left:10px}
+.sub-tog{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);cursor:pointer;margin-bottom:10px;user-select:none;width:fit-content}
+.sub-tog:hover{color:var(--text2)}
+.sub-arr{font-size:9px;transition:transform 0.2s;display:inline-block}
+.sub-arr.open{transform:rotate(90deg)}
+.sub-list{display:none;background:var(--bg3);border-radius:8px;padding:7px 10px;margin-bottom:12px;border:1px solid var(--border)}
+.sub-list.open{display:block}
+.sub-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.sub-item:last-child{border-bottom:none}
+.sub-cb{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.sub-cb.ck{background:var(--green);border-color:var(--green)}
+.sub-lbl{font-size:12px;color:var(--text2);flex:1}
+.sub-lbl.ck{text-decoration:line-through;color:var(--text3)}
+.meta-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.tag{font-size:11px;padding:3px 9px;border-radius:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.tag.deep{color:var(--accent2);border-color:rgba(127,111,232,0.3);background:var(--ag)}
+.tag.rev{color:var(--teal);border-color:rgba(75,196,212,0.3);background:var(--tbg)}
+.tag.due{color:var(--amber);border-color:var(--aborder);background:var(--abg)}
+.tag.proj-tag{color:var(--purple);border-color:rgba(157,112,232,0.3);background:var(--pbg)}
+.act-row{display:flex;gap:7px}
+.btn-done{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;flex:1}
+.btn-done:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-sec{background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.btn-sec:hover{border-color:var(--border2);color:var(--text)}
+/* QUEUE */
+.qi{border-radius:9px;border:1px solid var(--border);background:var(--bg2);margin-bottom:5px;overflow:hidden;transition:border-color 0.15s}
+.qi:hover{border-color:var(--border2)}
+.qi-row{display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer}
+.qi-num{font-size:10px;color:var(--text3);min-width:14px}
+.qi-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.qi-title{flex:1;font-size:13px;color:var(--text2)}
+.qi-ud{width:5px;height:5px;border-radius:50%;background:var(--amber);flex-shrink:0;display:none}
+.qi-mode{font-size:10px;padding:2px 6px;border-radius:4px}
+.qi-mode.d{background:var(--ag);color:var(--accent2)}.qi-mode.r{background:var(--tbg);color:var(--teal)}
+.qi-time{font-size:11px;color:var(--text3)}
+.qi-exp{font-size:10px;color:var(--text3);transition:transform 0.2s}
+.qi-exp.open{transform:rotate(90deg)}
+.qi-detail{display:none;padding:9px 13px;background:var(--bg3);border-top:1px solid var(--border)}
+.qi-detail.open{display:block}
+.qi-why{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:7px;padding-left:9px;border-left:2px solid var(--border2)}
+.qi-sub{font-size:11px;color:var(--text3);padding:2px 0;display:flex;align-items:center;gap:6px}
+.qi-sub::before{content:'';width:3px;height:3px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.qi-dep{font-size:11px;color:var(--amber);margin-top:4px}
+/* REPLY */
+.reply-row{display:flex;gap:7px;align-items:flex-end;margin-top:12px}
+.reply-inp{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:13px;color:var(--text);resize:none;font-family:'DM Sans',sans-serif;line-height:1.5;min-height:38px;max-height:90px;transition:border-color 0.2s}
+.reply-inp:focus{outline:none;border-color:var(--accent)}
+.reply-inp::placeholder{color:var(--text3)}
+.reply-btn{width:34px;height:34px;background:var(--accent);border:none;border-radius:8px;cursor:pointer;color:#fff;font-size:13px;transition:all 0.2s;flex-shrink:0}
+.reply-btn:hover{background:var(--accent2)}
+/* DONE TODAY */
+.collapse-wrap{margin-top:14px;background:var(--bg2);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.collapse-hdr{display:flex;align-items:center;gap:7px;padding:10px 13px;cursor:pointer;user-select:none;transition:background 0.15s}
+.collapse-hdr:hover{background:var(--bg3)}
+.collapse-title{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;flex:1}
+.collapse-count{font-size:11px;background:var(--bg3);color:var(--text3);padding:2px 7px;border-radius:20px;border:1px solid var(--border)}
+.collapse-arr{font-size:9px;color:var(--text3);transition:transform 0.2s}
+.collapse-arr.open{transform:rotate(90deg)}
+.collapse-body{display:none}
+.collapse-body.open{display:block}
+.done-item{display:flex;align-items:center;gap:9px;padding:8px 13px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s}
+.done-item:last-child{border-bottom:none}
+.done-item:hover{background:var(--bg3)}
+.done-ck{width:14px;height:14px;border-radius:3px;background:var(--green);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;color:#fff}
+.done-lbl{flex:1;font-size:13px;color:var(--text3);text-decoration:line-through}
+.done-proj{font-size:10px;color:var(--text3);background:var(--bg3);padding:2px 6px;border-radius:4px;flex-shrink:0}
+.reopen-btn{font-size:10px;color:var(--accent2);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;opacity:0;flex-shrink:0}
+.done-item:hover .reopen-btn{opacity:1}
+/* WEEK */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px 15px;position:relative;overflow:visible}
+.slb{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px}
+.sv{font-family:'Syne',sans-serif;font-size:20px;font-weight:500}
+.stat-trig{font-size:11px;color:var(--accent2);cursor:pointer;margin-top:3px;user-select:none}
+.stat-drop{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;padding:7px;z-index:50;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+.stat-drop.open{display:block}
+.drop-item{display:flex;align-items:center;gap:7px;padding:5px 3px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);line-height:1.4}
+.drop-item:last-child{border-bottom:none}
+.drop-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+/* CAL */
+.week-scroll{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:var(--bg3) transparent}
+.week-strip{display:flex;gap:7px;width:max-content;padding-right:7px;padding-bottom:10px}
+.day-col{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:9px;text-align:center;cursor:pointer;transition:all 0.15s;min-width:72px;position:relative}
+.day-col:hover{border-color:var(--border2);background:var(--bg3)}
+.day-col.today{border-color:var(--accent);background:var(--ag)}
+.day-col.has-fore{border-color:var(--aborder)}
+.day-col.active-cal{border-color:var(--accent2);background:rgba(157,144,240,0.1)}
+.d-dow{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
+.day-col.today .d-dow,.day-col.active-cal .d-dow{color:var(--accent2)}
+.d-num{font-family:'Syne',sans-serif;font-size:14px;font-weight:600}
+.day-col.today .d-num,.day-col.active-cal .d-num{color:var(--accent2)}
+.d-dots{display:flex;justify-content:center;gap:3px;margin-top:5px;min-height:6px;flex-wrap:wrap}
+.d-dot{width:4px;height:4px;border-radius:50%}
+.d-mode{font-size:9px;color:var(--text3);margin-top:3px}
+.fore-pip{position:absolute;top:4px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--amber)}
+.cal-ptr-wrap{height:14px;display:none;position:relative}
+.cal-ptr-wrap.show{display:block}
+.cal-ptr{width:10px;height:10px;background:var(--bg2);border-left:1px solid var(--border2);border-top:1px solid var(--border2);transform:rotate(45deg);position:absolute;top:7px;transition:left 0.15s}
+.cal-det{background:var(--bg2);border:1px solid var(--border2);border-radius:11px;padding:13px 15px;margin-bottom:14px;display:none}
+.cal-det.open{display:block}
+.cal-det-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.cal-det-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600}
+.cal-det-close{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.cal-det-item{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);line-height:1.4}
+.cal-det-item:last-child{border-bottom:none}
+.cal-det-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.cal-det-item.hot{color:var(--red)}.cal-det-item.fore{color:var(--amber)}.cal-det-item.cp{color:var(--accent2)}
+.ab{background:var(--abg);border:1px solid var(--aborder);border-radius:9px;padding:9px 13px;display:flex;gap:9px;align-items:flex-start;margin-bottom:14px}
+.ab-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);margin-top:4px;flex-shrink:0}
+.ab-txt{font-size:13px;color:var(--amber);line-height:1.5}
+/* IN-FLIGHT */
+.ifc{background:var(--bg2);border:1px solid var(--border);border-radius:13px;margin-bottom:7px;overflow:hidden;cursor:pointer;transition:border-color 0.15s}
+.ifc:hover{border-color:var(--border2)}
+.ifc-hdr{padding:13px 15px;display:flex;align-items:center;gap:10px}
+.ifc-col{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ifc-info{flex:1;min-width:0}
+.ifc-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.ifc-meta{font-size:11px;color:var(--text3)}
+.ifc-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.ifc-stage{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.sy{background:var(--ag);color:var(--accent2);border:1px solid rgba(127,111,232,0.3)}
+.st{background:var(--gbg);color:var(--green);border:1px solid var(--gborder)}
+.sr{background:var(--rbg);color:var(--red);border:1px solid var(--rborder)}
+.ifc-due{font-size:11px;font-weight:500}
+.dh{color:var(--red)}.dw{color:var(--amber)}.do{color:var(--text3)}
+.ifc-bar{height:2px;background:var(--bg3);margin:0 15px 13px;border-radius:2px;overflow:hidden}
+.ifc-bar-f{height:100%;border-radius:2px}
+.ifc-tasks{display:none;border-top:1px solid var(--border)}
+.ifc-tasks.open{display:block}
+.ifc-tr{display:flex;align-items:center;gap:9px;padding:8px 15px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}
+.ifc-tr:last-child{border-bottom:none}
+.itck{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.itck.d{background:var(--green);border-color:var(--green);font-size:7px;color:#fff}
+.itl{flex:1}.itl.done{text-decoration:line-through;color:var(--text3)}
+.it-st{font-size:10px;padding:2px 6px;border-radius:4px;flex-shrink:0}
+.its-a{background:var(--ag);color:var(--accent2)}.its-w{background:var(--abg);color:var(--amber)}
+.ifc-tog{display:block;width:100%;padding:7px;text-align:center;font-size:11px;color:var(--accent2);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;border-top:1px solid var(--border)}
+.done-7{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+/* CHAT */
+.cw{display:flex;flex-direction:column;height:calc(100vh - 120px)}
+.ch{padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.ct{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;margin-bottom:3px}
+.cs{font-size:12px;color:var(--text3)}
+.cm-list{flex:1;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:var(--bg3) transparent}
+.msg{margin-bottom:10px;display:flex;flex-direction:column}
+.msg.ai{align-items:flex-start}.msg.user{align-items:flex-end}
+.mn{font-size:10px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.8px;padding:0 2px}
+.bubble{padding:11px 14px;border-radius:13px;font-size:13px;line-height:1.7;max-width:90%}
+.ai .bubble{background:var(--bg2);border:1px solid var(--border);color:var(--text2);border-bottom-left-radius:3px}
+.ai .bubble strong{color:var(--text);font-weight:500}
+.ai .bubble .bs{margin-top:9px;margin-bottom:3px}
+.ai .bubble .bt{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.ai .bubble .bl{display:flex;align-items:flex-start;gap:7px;padding:3px 0;font-size:13px;color:var(--text2);line-height:1.5}
+.ai .bubble .bd{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.ai .bubble .br{color:var(--red)}.ai .bubble .bw{color:var(--amber)}.ai .bubble .bg{color:var(--green)}.ai .bubble .bi{color:var(--accent2)}
+.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:3px}
+.qrr{display:flex;flex-wrap:wrap;gap:5px;padding:7px 0 3px}
+.qrb{font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid rgba(127,111,232,0.35);background:var(--ag);color:var(--accent2);cursor:pointer;font-family:'DM Sans',sans-serif}
+.qrb:hover{background:rgba(127,111,232,0.2)}
+.cia{padding-top:10px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:flex-end}
+.ci{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);resize:none;font-family:'DM Sans',sans-serif;line-height:1.6;min-height:42px;max-height:110px;transition:border-color 0.2s}
+.ci:focus{outline:none;border-color:var(--accent)}
+.ci::placeholder{color:var(--text3)}
+.cs-btn{width:38px;height:38px;background:var(--accent);border:none;border-radius:9px;cursor:pointer;color:#fff;font-size:13px;transition:all 0.2s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.cs-btn:hover{background:var(--accent2)}
+.cs-btn:disabled{opacity:0.4;cursor:not-allowed}
+.ti-wrap{display:flex;align-items:center;gap:3px;padding:9px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:13px;border-bottom-left-radius:3px;width:fit-content}
+.td{width:4px;height:4px;border-radius:50%;background:var(--text3);animation:bn 1.2s ease-in-out infinite}
+.td:nth-child(2){animation-delay:0.2s}.td:nth-child(3){animation-delay:0.4s}
+@keyframes bn{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}
+.uc{background:var(--bg3);border:1px solid var(--accent);border-radius:9px;padding:10px 13px;margin-top:7px}
+.uc-lbl{font-size:10px;color:var(--accent2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px}
+.uc-item{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}
+.uc-item:last-child{border-bottom:none}
+.uc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.uc-badge{font-size:10px;padding:2px 6px;border-radius:4px;flex-shrink:0;margin-left:auto}
+/* PLAYBOOKS */
+.pbg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.pbc{background:var(--bg2);border:1px solid var(--border);border-radius:13px;padding:15px;cursor:pointer;transition:border-color 0.15s}
+.pbc:hover{border-color:var(--border2)}
+.pbc.fw{grid-column:1/-1}
+.pbi{font-size:18px;margin-bottom:9px}
+.pbn{font-family:'Syne',sans-serif;font-size:13px;font-weight:500;margin-bottom:3px}
+.pbd{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:7px}
+.pbs-c{font-size:11px;color:var(--accent2)}
+.pbdet{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.pbdet.open{display:block}
+.pbs-i{display:flex;gap:7px;margin-bottom:6px;align-items:flex-start}
+.pbs-n{font-size:10px;color:var(--text3);min-width:13px;margin-top:2px}
+.pbs-t{font-size:12px;color:var(--text2);line-height:1.5;flex:1}
+.pbs-t strong{color:var(--text);font-weight:500}
+.pb-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.tool-tag{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.dg{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.duty{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:12px 14px}
+.duty-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.duty-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.duty-freq{font-size:10px;color:var(--accent2);margin-top:4px}
+@media(max-width:600px){.sg{grid-template-columns:1fr 1fr}.pbg{grid-template-columns:1fr}.pbc.fw{grid-column:1}.nav-tab{padding:4px 8px;font-size:10px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">life<span>OS</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('focus',this)">Focus</button>
+    <button class="nav-tab" onclick="showTab('week',this)">Week</button>
+    <button class="nav-tab" onclick="showTab('chat',this)">AI Chat</button>
+    <button class="nav-tab" onclick="showTab('playbooks',this)">Playbooks</button>
+    <button class="nav-tab" onclick="showTab('archive',this)">Archive</button>
+  </div>
+  <div class="top-right">
+    <div class="brief-wrap">
+      <button class="brief-btn" onclick="toggleBriefMenu()">☀ Briefings ▾</button>
+      <div class="brief-menu" id="brief-menu">
+        <div class="brief-mi" onclick="triggerBrief('daily')"><span>☀</span><div><span class="bmi-t">Daily Brief</span><span class="bmi-s">Priorities, risks, what to start</span></div></div>
+        <div class="brief-mi" onclick="triggerBrief('eod')"><span>◑</span><div><span class="bmi-t">EOD Report</span><span class="bmi-s">Done, open, ETAs, tomorrow</span></div></div>
+      </div>
+    </div>
+    <div class="ai-pill"><div class="ai-dot"></div>AI live</div>
+    <div class="date-pill" id="live-date"></div>
+    <div class="save-ind" id="save-ind">●</div>
+    <button onclick="exportData()" style="font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;font-family:DM Sans,sans-serif;transition:all 0.2s;white-space:nowrap" title="Export data for Claude to read">⬆ Export</button>
+  </div>
+</div>
+
+<!-- FOCUS -->
+<div id="tab-focus" class="main active">
+  <div id="loading-state">
+    <div class="loading-logo">life<span>OS</span></div>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+  </div>
+  <div id="focus-content" style="display:none">
+    <div class="day-nav">
+      <button class="day-arrow" id="prev-btn" onclick="changeDay(-1)" disabled>‹</button>
+      <div class="day-nav-center">
+        <div class="day-lbl" id="day-lbl">Today</div>
+        <div class="day-date today" id="day-date"></div>
+      </div>
+      <button class="day-arrow" onclick="changeDay(1)">›</button>
+    </div>
+    <div class="focus-hl" id="focus-hl">You have <em id="tc">0</em> things today.<br>Here's where to start.</div>
+    <div class="chips">
+      <div class="chip ok" id="chip-inf">loading…</div>
+      <div class="chip warn" id="chip-dl">loading…</div>
+      <div class="chip" id="chip-rem">loading…</div>
+    </div>
+    <div class="active-card" id="active-card">
+      <div class="card-ey"><div class="live-dot"></div><span id="focus-ey">Focus now</span></div>
+      <div class="title-row"><div class="udot" id="udot"></div><div class="card-title" id="ctitle">Loading…</div></div>
+      <div class="card-why" id="cwhy"></div>
+      <div class="sub-tog" id="sub-tog" onclick="toggleSubs()" style="display:none"><span class="sub-arr" id="sub-arr">▶</span><span id="sub-lbl">Subtasks</span></div>
+      <div class="sub-list" id="sub-list"></div>
+      <div class="meta-tags" id="meta-tags"></div>
+      <div class="act-row" id="act-row">
+        <button class="btn-done" onclick="taskDone()">Done ✓</button>
+        <button class="btn-sec" onclick="taskBlocked()">Blocked</button>
+        <button class="btn-sec" onclick="taskLater()">Later</button>
+      </div>
+    </div>
+    <div class="sl" id="queue-hdr">Up next today</div>
+  <div id="debug-bar" style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+    <button onclick="hardReset()" style="font-size:11px;padding:5px 12px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;font-family:DM Sans,sans-serif">↺ Reset view</button>
+    <span id="debug-info" style="font-size:11px;color:var(--text3)"></span>
+  </div>
+    <div id="task-queue"></div>
+    <div class="reply-row">
+      <textarea class="reply-inp" id="focus-reply" rows="1" placeholder="Update AI — 'finished X' · 'add for tomorrow' · 'blocked on Y'…" oninput="ar(this)" onkeydown="replyKey(event)"></textarea>
+      <button class="reply-btn" onclick="sendReply()">↗</button>
+    </div>
+    <div class="collapse-wrap" id="done-today-wrap" style="display:none">
+      <div class="collapse-hdr" onclick="toggleCollapse('done-today-body','done-today-arr')">
+        <span class="collapse-title">Completed today</span>
+        <span class="collapse-count" id="done-today-count">0</span>
+        <span class="collapse-arr" id="done-today-arr">▶</span>
+      </div>
+      <div class="collapse-body" id="done-today-body"><div id="done-today-list"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WEEK -->
+<div id="tab-week" class="main">
+  <div class="sg">
+    <div class="sc" style="overflow:visible"><div class="slb">In flight</div><div class="sv" id="w-inf">0</div><div class="stat-trig" onclick="toggleStatDrop('inf-drop',event)">active concepts ↓</div><div class="stat-drop" id="inf-drop"><div id="inf-list"></div></div></div>
+    <div class="sc" style="overflow:visible"><div class="slb">Needs you</div><div class="sv" style="color:var(--amber)" id="w-needs">0</div><div class="stat-trig" onclick="toggleStatDrop('needs-drop',event)">you're the blocker ↓</div><div class="stat-drop" id="needs-drop"><div id="needs-list"></div></div></div>
+    <div class="sc" style="overflow:visible"><div class="slb">At risk</div><div class="sv" style="color:var(--red)" id="w-risk">0</div><div class="stat-trig" onclick="toggleStatDrop('risk-drop',event)">flagged ↓</div><div class="stat-drop" id="risk-drop"><div id="risk-list"></div></div></div>
+  </div>
+  <div id="week-alerts"></div>
+  <div class="week-scroll"><div class="week-strip" id="week-strip"></div></div>
+  <div class="cal-ptr-wrap" id="cal-ptr-wrap"><div class="cal-ptr" id="cal-ptr"></div></div>
+  <div class="cal-det" id="cal-det">
+    <div class="cal-det-hdr"><div class="cal-det-title" id="cal-det-title"></div><button class="cal-det-close" onclick="closeCalDet()">close ✕</button></div>
+    <div id="cal-det-items"></div>
+  </div>
+  <div class="sl">In-flight projects</div>
+  <div id="ifc-cards"></div>
+  <div class="done-7">
+    <div class="collapse-wrap">
+      <div class="collapse-hdr" onclick="toggleCollapse('done-7-body','done-7-arr')">
+        <span class="collapse-title">Completed — last 7 days</span>
+        <span class="collapse-count" id="done-7-count">0</span>
+        <span class="collapse-arr" id="done-7-arr">▶</span>
+      </div>
+      <div class="collapse-body" id="done-7-body"><div id="done-7-list"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div id="tab-chat" class="main">
+  <div class="cw">
+    <div class="ch"><div class="ct">AI Executive Assistant</div><div class="cs">Brain dump anything — new projects, updates, blockers, completions. Your data saves automatically.</div></div>
+    <div class="cm-list" id="chat-msgs">
+      <div class="msg ai"><div class="mn">lifeOS</div>
+        <div class="bubble">Hey — I'm your executive assistant. Your tasks and projects are saved automatically in Claude storage so nothing resets between sessions.<br><br>Brain dump anything — new projects, task updates, blockers, completions. I'll route everything to the right place.</div>
+      </div>
+      <div class="qrr">
+        <button class="qrb" onclick="sqr('What should I focus on right now?')">What should I focus on?</button>
+        <button class="qrb" onclick="sqr('Give me my daily brief')">Daily brief</button>
+        <button class="qrb" onclick="sqr('New concept just got approved')">New concept approved</button>
+        <button class="qrb" onclick="sqr('Give me my end of day report')">EOD report</button>
+        <button class="qrb" onclick="showCalendarReadback()">What's on my calendar?</button>
+      </div>
+    </div>
+    <div class="cia">
+      <textarea class="ci" id="chat-inp" placeholder="Tell me what's happening…" rows="1" onkeydown="chatKey(event)" oninput="ar(this)"></textarea>
+      <button class="cs-btn" id="chat-send" onclick="sendChat()">↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYBOOKS -->
+<div id="tab-playbooks" class="main">
+  <div class="sl">Your 5 playbooks — tap to expand</div>
+  <div class="pbg">
+    <div class="pbc" onclick="togglePB('pb1')"><div class="pbi">🔍</div><div class="pbn">Research → Brief → Pitch</div><div class="pbd">Weekly cycle. Competitor research, angle ideation, concept drafting, Monday pitch.</div><div class="pbs-c">6 steps · weekly anchor</div>
+      <div class="pbdet" id="pb1">
+        <div class="pbs-i"><div class="pbs-n">1</div><div class="pbs-t">Receive research direction from leadership</div></div>
+        <div class="pbs-i"><div class="pbs-n">2</div><div class="pbs-t">Scrub competitor ad accounts — Meta Ad Library</div></div>
+        <div class="pbs-i"><div class="pbs-n">3</div><div class="pbs-t">Research marketing angles that match business goals</div></div>
+        <div class="pbs-i"><div class="pbs-n">4</div><div class="pbs-t">Save and compile reference content — Foreplay</div></div>
+        <div class="pbs-i"><div class="pbs-n">5</div><div class="pbs-t">Ideate and draft concepts with AI — clean and templatize briefs</div></div>
+        <div class="pbs-i"><div class="pbs-n">6</div><div class="pbs-t"><strong>Monday: pitch compiled concepts to Content Ops Director</strong></div></div>
+        <div class="pb-tools"><span class="tool-tag">Meta Ad Library</span><span class="tool-tag">SimilarWeb</span><span class="tool-tag">Foreplay</span><span class="tool-tag">Claude / ChatGPT</span></div>
+      </div>
+    </div>
+    <div class="pbc" onclick="togglePB('pb2')"><div class="pbi">🎬</div><div class="pbn">Concept → Production → Delivery</div><div class="pbd">Per approved concept. Brief to production to media buying delivery.</div><div class="pbs-c">7 steps · per concept</div>
+      <div class="pbdet" id="pb2">
+        <div class="pbs-i"><div class="pbs-n">1</div><div class="pbs-t">Concept approved by Content Ops Director</div></div>
+        <div class="pbs-i"><div class="pbs-n">2</div><div class="pbs-t">Write full brief — use AI to clean and templatize</div></div>
+        <div class="pbs-i"><div class="pbs-n">3</div><div class="pbs-t">Brief video or graphics team</div></div>
+        <div class="pbs-i"><div class="pbs-n">4</div><div class="pbs-t">Collaborate through production — creative, brand, marketing direction</div></div>
+        <div class="pbs-i"><div class="pbs-n">5</div><div class="pbs-t">Initial review and creative feedback via Frame.io</div></div>
+        <div class="pbs-i"><div class="pbs-n">6</div><div class="pbs-t">Your approval → Content Ops or Creative Director approval</div></div>
+        <div class="pbs-i"><div class="pbs-n">7</div><div class="pbs-t"><strong>Deliver ads on spreadsheet to media buying</strong></div></div>
+        <div class="pb-tools"><span class="tool-tag">Frame.io</span><span class="tool-tag">ElevenLabs</span><span class="tool-tag">Monday.com</span><span class="tool-tag">Claude / ChatGPT</span></div>
+      </div>
+    </div>
+    <div class="pbc" onclick="togglePB('pb3')"><div class="pbi">🤝</div><div class="pbn">Partnerships Workflow</div><div class="pbd">Per partner. Content Ops direction to scripts to partner review to delivery.</div><div class="pbs-c">8 steps · per partner</div>
+      <div class="pbdet" id="pb3">
+        <div class="pbs-i"><div class="pbs-n">1</div><div class="pbs-t">Receive approved content direction from Content Ops Director</div></div>
+        <div class="pbs-i"><div class="pbs-n">2</div><div class="pbs-t">Write talking point briefs or full scripts</div></div>
+        <div class="pbs-i"><div class="pbs-n">3</div><div class="pbs-t">Brief out to partners — they review and record</div></div>
+        <div class="pbs-i"><div class="pbs-n">4</div><div class="pbs-t">Receive content back — initial review and approval</div></div>
+        <div class="pbs-i"><div class="pbs-n">5</div><div class="pbs-t">Pass to Content Ops Director for final stamp</div></div>
+        <div class="pbs-i"><div class="pbs-n">6</div><div class="pbs-t">Write narrations for video team — brief in Monday.com</div></div>
+        <div class="pbs-i"><div class="pbs-n">7</div><div class="pbs-t">Work with editors to finish video</div></div>
+        <div class="pbs-i"><div class="pbs-n">8</div><div class="pbs-t"><strong>Content Ops Director — final approval and delivery</strong></div></div>
+        <div class="pb-tools"><span class="tool-tag">Monday.com</span><span class="tool-tag">Frame.io</span><span class="tool-tag">Claude / ChatGPT</span></div>
+      </div>
+    </div>
+    <div class="pbc" onclick="togglePB('pb4')"><div class="pbi">🎥</div><div class="pbn">UGC Sourcing + Management</div><div class="pbd">Per campaign. Casting to contract to content delivery to payment.</div><div class="pbs-c">7 steps · per campaign</div>
+      <div class="pbdet" id="pb4">
+        <div class="pbs-i"><div class="pbs-n">1</div><div class="pbs-t">Post casting call — Backstage, Billo, Collabstr, or direct outreach</div></div>
+        <div class="pbs-i"><div class="pbs-n">2</div><div class="pbs-t">Review applicants and lock in creators</div></div>
+        <div class="pbs-i"><div class="pbs-n">3</div><div class="pbs-t">Negotiate rates and deliverables</div></div>
+        <div class="pbs-i"><div class="pbs-n">4</div><div class="pbs-t">Send agreements and W9s</div></div>
+        <div class="pbs-i"><div class="pbs-n">5</div><div class="pbs-t">Manage creators through production</div></div>
+        <div class="pbs-i"><div class="pbs-n">6</div><div class="pbs-t">Receive and review content — your approval</div></div>
+        <div class="pbs-i"><div class="pbs-n">7</div><div class="pbs-t"><strong>Coordinate payment via Tiffany / PayPal</strong></div></div>
+        <div class="pb-tools"><span class="tool-tag">Backstage</span><span class="tool-tag">Billo</span><span class="tool-tag">Collabstr</span><span class="tool-tag">PayPal</span></div>
+      </div>
+    </div>
+    <div class="pbc fw" onclick="togglePB('pb5')"><div class="pbi">📽️</div><div class="pbn">Video Shoot + Production</div><div class="pbd">As needed. Full coordination — talent, schedule, script, directing, post-production handoff.</div><div class="pbs-c">5 steps · as needed</div>
+      <div class="pbdet" id="pb5">
+        <div class="pbs-i"><div class="pbs-n">1</div><div class="pbs-t">Concept and script finalized</div></div>
+        <div class="pbs-i"><div class="pbs-n">2</div><div class="pbs-t">Coordinate talent and video team — confirm availability</div></div>
+        <div class="pbs-i"><div class="pbs-n">3</div><div class="pbs-t">Build shoot schedule and prep materials</div></div>
+        <div class="pbs-i"><div class="pbs-n">4</div><div class="pbs-t">Assist directing talent on shoot day</div></div>
+        <div class="pbs-i"><div class="pbs-n">5</div><div class="pbs-t"><strong>Hand off to editors — follow Concept to Production to Delivery flow</strong></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sl">Ongoing duties</div>
+  <div class="dg">
+    <div class="duty"><div class="duty-name">Trend monitoring</div><div class="duty-desc">Social, paid ads, consumer psychology, market dynamics</div><div class="duty-freq">Ongoing · feeds research cycle</div></div>
+    <div class="duty"><div class="duty-name">Data + analytics</div><div class="duty-desc">Winners / losers, ROAS, angle performance</div><div class="duty-freq">Weekly review — Wednesdays</div></div>
+    <div class="duty"><div class="duty-name">Creative direction</div><div class="duty-desc">Guiding video team, designers, editors</div><div class="duty-freq">Daily · across all in-flight work</div></div>
+    <div class="duty"><div class="duty-name">Ops + process</div><div class="duty-desc">Briefs, approvals, handoffs, delivery</div><div class="duty-freq">Daily · system keeps this visible</div></div>
+  </div>
+</div>
+
+<!-- ARCHIVE TAB -->
+<div id="tab-archive" class="main">
+  <div class="sl">Deletion archive — everything removed from your system</div>
+  <div style="font-size:12px;color:var(--text3);margin-bottom:16px">Items deleted by you or the AI. Nothing is permanently gone — restore anything with one click.</div>
+  <div id="archive-empty" style="text-align:center;padding:40px;color:var(--text3);font-size:13px;display:none">
+    <div style="font-size:24px;margin-bottom:10px">🗂</div>
+    <div>Nothing archived yet.</div>
+    <div style="font-size:11px;margin-top:6px">Deleted tasks, projects, and calendar events will appear here.</div>
+  </div>
+  <div id="archive-list"></div>
+</div>
+
+<script>
+'use strict';
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const DOWS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DOWS2=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtFull=d=>DOWS[d.getDay()]+', '+MONS[d.getMonth()]+' '+d.getDate();
+const fmtShort=d=>DOWS2[d.getDay()]+' '+MONS[d.getMonth()]+' '+d.getDate();
+const toKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.toISOString().split('T')[0];};
+const fromKey=k=>new Date(k+'T12:00:00');
+const addDays=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r;};
+const daysUntil=k=>Math.ceil((fromKey(k)-TODAY)/86400000);
+const todayKey=toKey(TODAY);
+const tomorrowKey=toKey(addDays(TODAY,1));
+const COLORS=['#D85A30','#7F6FE8','#4BC4D4','#2ECC8A','#F0A04B','#9D90F0','#E87A5A'];
+
+// DEFAULT STARTER TASKS
+const DEFAULT_TASKS={
+  [todayKey]:[
+    {id:1,title:'Review welcome kit email designs from designers',why:'Designers are waiting on your feedback. Review only — not creating, just deciding. EOD deadline. Open all files, leave written notes, pick a direction, send it back.',time:'45 min',proj:'Email Campaign',mode:'Review',dueToday:true,subs:['Open all design files in one sitting','Leave specific written feedback','Pick direction or list what needs changing','Send feedback to designers with clear next step'],dep:null,priority:99},
+    {id:2,title:'Write customer acquisition strategy — outline first',why:'Due EOD so it is ready to record tomorrow. 15-min outline, full doc, then tighten. Monday handoff depends on this.',time:'2-3 hrs',proj:'Acquisition Strategy',mode:'Deep',dueToday:true,subs:['Draft strategy outline (15 min)','Write full document (90 min)','Self-review and tighten (20 min)'],dep:null,priority:99},
+    {id:3,title:'Compile Monday pitch concepts from this weeks research',why:'Friday trigger. Concepts need to be compiled and cleaned before Monday.',time:'30 min',proj:'Weekly Pitch',mode:'Deep',dueToday:false,subs:['Pull saved reference content from Foreplay','Draft 2-3 concept angles','Clean and templatize briefs with AI'],dep:null,priority:99},
+    {id:4,title:'Pull and review weekly ad performance data',why:'Weekly non-negotiable. Pull numbers, note winners and losers.',time:'30 min',proj:'Ongoing',mode:'Review',dueToday:false,subs:['Pull data from ad platforms','Note top 3 winners and losers','Log key insights'],dep:null,priority:99}
+  ]
+};
+const DEFAULT_PROJECTS=[
+  {id:'p1',name:'Welcome Kit Email Campaign',color:'#2ECC8A',stage:'needs-you',stageLabel:'Needs you',progress:60,due:todayKey,meta:'Design review stage · 1 task needs you',tasks:[{label:'Brief designers',done:true},{label:'Receive design files',done:true},{label:'Review designs + send feedback',done:false,status:'active'},{label:'Final approval + send to media buying',done:false}]},
+  {id:'p2',name:'Customer Acquisition Strategy',color:'#D85A30',stage:'needs-you',stageLabel:'Needs you',progress:10,due:tomorrowKey,meta:'Writing today, recording tomorrow, deliver Monday',tasks:[{label:'Outline structure',done:false,status:'active'},{label:'Write full document',done:false},{label:'Self-review',done:false},{label:'Record video',done:false,status:'waiting'},{label:'Send to team',done:false,status:'waiting'}]},
+  {id:'p3',name:'Weekly Research Pitch Cycle',color:'#4BC4D4',stage:'needs-you',stageLabel:'Needs you',progress:45,due:toKey(addDays(TODAY,3)),meta:'Ongoing · Monday anchor · concepts compiling',tasks:[{label:'Research direction',done:true},{label:'Competitor ad scrub',done:true},{label:'Compile and draft concepts',done:false,status:'active'},{label:'Clean briefs with AI',done:false},{label:'Monday pitch',done:false,status:'waiting'}]}
+];
+
+// STATE
+let tasks={};
+let projects=[];
+let doneTasks=[];
+let calEvents={};
+let taskIdCounter=50;
+let projectIdCounter=10;
+let viewOffset=0;
+let focusIndex=0;
+let chatHistory=[];
+let aiProcessing=false;
+let saveTimer=null;
+let archiveItems=[];
+
+// STORAGE
+async function saveData(){
+  try{
+    setSaveInd('saving');
+    const data={tasks,projects,doneTasks,calEvents,taskIdCounter,projectIdCounter,chatHistory:chatHistory.slice(-20),archiveItems,savedAt:Date.now()};
+    await window.storage.set('lifeos_data',JSON.stringify(data));
+    setSaveInd('saved');
+    setTimeout(()=>setSaveInd(''),2000);
+  }catch(e){console.error('[lifeOS] Save error:',e);}
+}
+
+function setSaveInd(state){
+  const el=document.getElementById('save-ind');
+  if(!el) return;
+  el.className='save-ind'+(state?' '+state:'');
+  el.textContent=state==='saving'?'saving…':state==='saved'?'saved ✓':'●';
+}
+
+function debounceSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveData,1500);
+}
+
+async function loadData(){
+  try{
+    const result=await window.storage.get('lifeos_data');
+    if(result&&result.value){
+      const data=JSON.parse(result.value);
+      tasks=data.tasks||{};
+      projects=data.projects||[];
+      doneTasks=data.doneTasks||[];
+      calEvents=data.calEvents||{};
+      taskIdCounter=data.taskIdCounter||50;
+      projectIdCounter=data.projectIdCounter||10;
+      chatHistory=data.chatHistory||[];
+      archiveItems=data.archiveItems||[];
+      // Restore saved chat messages
+      if(chatHistory.length){
+        const msgs=document.getElementById('chat-msgs');
+        chatHistory.filter(m=>m.role==='user').forEach(m=>{
+          // Only show last 3 user messages as context
+        });
+      }
+      console.log('[lifeOS] Data loaded from storage');
+      return true;
+    }
+  }catch(e){
+    console.log('[lifeOS] No saved data, using defaults');
+  }
+  return false;
+}
+
+function archiveAdd(type, item, reason){
+  archiveItems.unshift({
+    type, // 'task' | 'project' | 'cal_event'
+    item: JSON.parse(JSON.stringify(item)),
+    reason: reason || 'Deleted by AI',
+    deletedAt: Date.now()
+  });
+  renderArchive();
+  debounceSave();
+}
+
+function renderArchive(){
+  const list = document.getElementById('archive-list');
+  const empty = document.getElementById('archive-empty');
+  if(!list) return;
+  if(!archiveItems.length){
+    if(empty) empty.style.display='block';
+    list.innerHTML='';
+    return;
+  }
+  if(empty) empty.style.display='none';
+  list.innerHTML = archiveItems.map((a,i) => {
+    const d = new Date(a.deletedAt);
+    const dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const icon = a.type==='task'?'📋':a.type==='project'?'📁':'📅';
+    const name = a.type==='task'?a.item.title:a.type==='project'?a.item.name:a.item.text;
+    const detail = a.type==='task'?`<span style="font-size:11px;color:var(--text3)">${a.item.proj||''} · ${a.item.scheduledDate||'today'}</span>`:
+                   a.type==='project'?`<span style="font-size:11px;color:var(--text3)">Due ${a.item.due||''} · ${a.item.progress||0}% done</span>`:
+                   `<span style="font-size:11px;color:var(--text3)">Calendar event</span>`;
+    return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px 15px;margin-bottom:7px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:18px;flex-shrink:0">${icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;margin-bottom:2px">${name}</div>
+        ${detail}
+        <div style="font-size:10px;color:var(--text3);margin-top:3px">${a.reason} · ${dateStr}</div>
+      </div>
+      <button onclick="restoreArchiveItem(${i})" style="font-size:11px;padding:6px 12px;border-radius:7px;border:1px solid var(--gborder);background:var(--gbg);color:var(--green);cursor:pointer;font-family:DM Sans,sans-serif;flex-shrink:0;transition:all 0.15s">Restore</button>
+    </div>`;
+  }).join('');
+}
+
+function restoreArchiveItem(i){
+  const a = archiveItems[i];
+  if(!a) return;
+  if(a.type==='task'){
+    const key = a.item.scheduledDate||todayKey;
+    if(!tasks[key]) tasks[key]=[];
+    tasks[key].push(a.item);
+    autoReprioritize();
+    renderFocus();
+    renderWeek();
+    addMsg('ai', `Restored task: <strong>${a.item.title}</strong> — back in your queue.`);
+  } else if(a.type==='project'){
+    projects.push(a.item);
+    renderWeek();
+    addMsg('ai', `Restored project: <strong>${a.item.name}</strong> — back on your Week tab.`);
+  } else if(a.type==='cal_event'){
+    const off = a.item.offset||0;
+    if(!calEvents[String(off)]) calEvents[String(off)]=[];
+    calEvents[String(off)].push(a.item.event);
+    buildCalStrip();
+    addMsg('ai', `Restored calendar event: <strong>${a.item.text}</strong>.`);
+  }
+  archiveItems.splice(i,1);
+  renderArchive();
+  debounceSave();
+  showTab('chat', document.querySelectorAll('.nav-tab')[2]);
+}
+
+async function init(){
+  document.getElementById('live-date').textContent=fmtFull(TODAY);
+  const hasData=await loadData();
+  if(!hasData){
+    // First run — use sample data
+    tasks=JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    projects=JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+    doneTasks=[];
+    calEvents={'0':[{text:'Email design review — EOD deadline',t:'hot'},{text:'Acquisition strategy write — EOD deadline',t:'hot'}],'3':[{text:'Ashley Wilke UGC content in for your review',t:'fore'}],'5':[{text:'Weekly ad performance review',t:'task'}],'10':[{text:'Monday pitch to Content Ops Director',t:'task'}],'14':[{text:'UGC creator payment cycle check',t:'fore'}]};
+    debounceSave();
+  }
+  focusIndex = 0;
+  carryForwardTasks();
+  autoReprioritize();
+  document.getElementById('loading-state').style.display='none';
+  document.getElementById('focus-content').style.display='block';
+  renderFocus();
+  renderWeek();
+  buildCalStrip();
+  renderArchive();
+  debounceSave();
+}
+
+// TASK UTILS
+function getTasksForDay(offset){
+  if(offset===0) return tasks[todayKey]||[];
+  const key=toKey(addDays(TODAY,offset));
+  const dateSpecific=(tasks[key]||[]).filter(t=>!(tasks[todayKey]||[]).find(x=>x.id===t.id));
+  return [...dateSpecific,...(tasks[todayKey]||[])];
+}
+
+function toWorkday(dateStr,preferFriday){
+  if(!dateStr) return dateStr;
+  const d=fromKey(dateStr),dow=d.getDay();
+  if(dow!==0&&dow!==6) return dateStr;
+  return toKey(preferFriday?addDays(d,dow===6?-1:-2):addDays(d,dow===6?2:1));
+}
+
+function carryForwardTasks(){
+  const past=Object.keys(tasks).filter(k=>k<todayKey).sort();
+  let carried=[];
+  past.forEach(k=>{
+    (tasks[k]||[]).forEach(t=>{
+      if(!carried.find(x=>x.id===t.id)&&!(tasks[todayKey]||[]).find(x=>x.id===t.id))
+        carried.push({...t,dueToday:false,carriedFrom:k});
+    });
+    delete tasks[k];
+  });
+  if(carried.length){
+    if(!tasks[todayKey]) tasks[todayKey]=[];
+    const due=tasks[todayKey].filter(t=>t.dueToday);
+    const rest=tasks[todayKey].filter(t=>!t.dueToday);
+    tasks[todayKey]=[...due,...carried,...rest];
+  }
+  // Dedup today's tasks by id, then by title — keep first occurrence only
+  if(tasks[todayKey]){
+    const seenIds=new Set();
+    const seenTitles=new Set();
+    tasks[todayKey]=tasks[todayKey].filter(t=>{
+      const titleKey=t.title.toLowerCase().trim();
+      if(seenIds.has(t.id)||seenTitles.has(titleKey)) return false;
+      seenIds.add(t.id);
+      seenTitles.add(titleKey);
+      return true;
+    });
+  }
+  // Dedup all other date keys too
+  Object.keys(tasks).filter(k=>k!==todayKey).forEach(k=>{
+    const seenIds=new Set();
+    const seenTitles=new Set();
+    tasks[k]=tasks[k].filter(t=>{
+      const titleKey=t.title.toLowerCase().trim();
+      if(seenIds.has(t.id)||seenTitles.has(titleKey)) return false;
+      seenIds.add(t.id);
+      seenTitles.add(titleKey);
+      return true;
+    });
+  });
+}
+
+function autoReprioritize(){
+  const dlMap={};
+  projects.forEach(p=>{dlMap[p.name.toLowerCase().substring(0,20)]=daysUntil(p.due);});
+  function urg(t){
+    if(t.priority===0) return -100;
+    if(t.priority===99) return 200; // explicitly pushed to bottom
+    if(t.pinned) return t.pinnedPos||50; // manually positioned — respect it
+    let s=100;
+    if(t.dueToday) s-=50;
+    const pk=(t.proj||'').toLowerCase().substring(0,20);
+    const dl=Object.entries(dlMap).find(([k])=>pk.includes(k)||k.includes(pk));
+    if(dl){const d=dl[1];if(d<=0)s-=40;else if(d<=1)s-=35;else if(d<=3)s-=25;else if(d<=7)s-=15;}
+    if(t.dep) s+=20;
+    return s;
+  }
+  [todayKey,...Object.keys(tasks).filter(k=>k>todayKey)].forEach(k=>{
+    if(!tasks[k]||tasks[k].length<2) return;
+    tasks[k].sort((a,b)=>urg(a)-urg(b));
+  });
+}
+
+// CARD SHELL
+const CARD_SHELL=`<div class="card-ey"><div class="live-dot"></div><span id="focus-ey">Focus now</span></div><div class="title-row"><div class="udot" id="udot" style="background:var(--amber);box-shadow:0 0 5px var(--amber);display:none"></div><div class="card-title" id="ctitle"></div></div><div class="card-why" id="cwhy"></div><div class="sub-tog" id="sub-tog" onclick="toggleSubs()" style="display:none"><span class="sub-arr" id="sub-arr">▶</span><span id="sub-lbl">Subtasks</span></div><div class="sub-list" id="sub-list"></div><div class="meta-tags" id="meta-tags"></div><div class="act-row" id="act-row"><button class="btn-done" onclick="taskDone()">Done ✓</button><button class="btn-sec" onclick="taskBlocked()">Blocked</button><button class="btn-sec" onclick="taskLater()">Later</button></div>`;
+
+function renderFocus(){
+  const g=id=>document.getElementById(id);
+  const isToday=viewOffset===0;
+  const dayTasks=getTasksForDay(viewOffset);
+  // Always clamp focusIndex so it never points past the end of the array
+  if(isToday && focusIndex >= (tasks[todayKey]||[]).length){
+    focusIndex = Math.max(0, (tasks[todayKey]||[]).length - 1);
+  }
+  const ci=isToday?focusIndex:0;
+  const lbl=g('day-lbl');if(lbl) lbl.textContent=isToday?'Today':viewOffset===1?'Tomorrow':fmtShort(addDays(TODAY,viewOffset));
+  const dateEl=g('day-date');if(dateEl){dateEl.textContent=fmtFull(addDays(TODAY,viewOffset));dateEl.className='day-date'+(isToday?' today':'');}
+  const pb=g('prev-btn');if(pb) pb.disabled=viewOffset<=0;
+  const hl=g('focus-hl');
+  if(hl){if(isToday) hl.innerHTML=`You have <em id="tc">${dayTasks.length-ci}</em> things today.<br>Here's where to start.`;
+    else hl.innerHTML=`<em>${fmtShort(addDays(TODAY,viewOffset))}</em> — ${dayTasks.length} task${dayTasks.length!==1?'s':''} scheduled.<br><span style="font-size:14px;color:var(--text2)">Preview. Your active queue lives on Today.</span>`;}
+  const todayList=tasks[todayKey]||[];
+  if(g('chip-inf')) g('chip-inf').textContent=projects.length+' concept'+(projects.length!==1?'s':'')+' in flight';
+  if(g('chip-dl')) g('chip-dl').textContent=todayList.filter(t=>t.dueToday).length+' deadline'+(todayList.filter(t=>t.dueToday).length!==1?'s':'')+' today';
+  if(g('chip-rem')) g('chip-rem').textContent=(todayList.length-focusIndex)+' remaining today';
+  const card=g('active-card');if(!card) return;
+  if(!dayTasks.length||ci>=dayTasks.length){
+    card.innerHTML=`<div class="card-ey"><div class="live-dot"></div><span>${isToday?'All clear':'Nothing scheduled'}</span></div><div class="card-title" style="font-size:17px">${isToday?'Queue cleared 🎉':'Nothing for '+fmtShort(addDays(TODAY,viewOffset))}</div><div class="card-why">${isToday?'Strong day. AI chat is live for anything new.':'Head back to Today to keep working.'}</div>`;
+  } else {
+    if(!g('ctitle')) card.innerHTML=CARD_SHELL;
+    const t=dayTasks[ci];
+    const ey=g('focus-ey');if(ey) ey.textContent=isToday?'Focus now':'Scheduled '+fmtShort(addDays(TODAY,viewOffset));
+    const ar=g('act-row');if(ar) ar.style.display=isToday?'flex':'none';
+    if(g('ctitle')) g('ctitle').textContent=t.title;
+    if(g('cwhy')) g('cwhy').textContent=t.why||'';
+    const ud=g('udot');if(ud) ud.style.display=t.dueToday?'block':'none';
+    const st=g('sub-tog');
+    if(st){if(t.subs&&t.subs.length){st.style.display='flex';if(g('sub-lbl')) g('sub-lbl').textContent='Subtasks ('+t.subs.length+')';const sl=g('sub-list');if(sl){sl.innerHTML=t.subs.map((s,i)=>`<div class="sub-item" onclick="tsc(${i})"><div class="sub-cb" id="scb${i}"></div><div class="sub-lbl" id="scl${i}">${s}</div></div>`).join('')+(t.dep?`<div class="qi-dep">⚠ Needs: ${t.dep}</div>`:'');sl.classList.remove('open');const sa=g('sub-arr');if(sa) sa.classList.remove('open');}}else st.style.display='none';}
+    const mt=g('meta-tags');if(mt) mt.innerHTML=`<span class="tag">${t.time||'~'}</span><span class="tag proj-tag">${t.proj||'General'}</span><span class="tag ${t.mode==='Deep'?'deep':'rev'}">${t.mode==='Deep'?'Deep work':'Review mode'}</span>${t.dueToday?'<span class="tag due">Due today</span>':''}${t.dep?'<span class="tag" style="color:var(--amber);border-color:var(--aborder);background:var(--abg)">Has dependency</span>':''}`;
+  }
+  const qe=g('task-queue');if(!qe) return;
+  qe.innerHTML='';
+  dayTasks.slice(ci+1).forEach((t,i)=>{
+    const el=document.createElement('div');el.className='qi';
+    const actualIdx=ci+i+1; // actual index in todayKey tasks
+    el.innerHTML=`<div class="qi-row" onclick="expandQI(this)"><div class="qi-num">${ci+i+2}</div><div class="qi-dot" style="background:${COLORS[i%COLORS.length]}"></div><div class="qi-title">${t.title}</div>${t.dueToday?'<div class="qi-ud" style="display:block"></div>':''}<div class="qi-mode ${t.mode==='Deep'?'d':'r'}">${t.mode||'Deep'}</div><div class="qi-time">${t.time||''}</div>
+      <div style="display:flex;flex-direction:column;gap:1px;margin-left:4px" onclick="event.stopPropagation()">
+        <button onclick="moveTask(${actualIdx},-1)" style="width:18px;height:14px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;cursor:pointer;color:var(--text3);font-size:9px;display:flex;align-items:center;justify-content:center;padding:0;transition:all 0.15s" title="Move up">▲</button>
+        <button onclick="moveTask(${actualIdx},1)" style="width:18px;height:14px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;cursor:pointer;color:var(--text3);font-size:9px;display:flex;align-items:center;justify-content:center;padding:0;transition:all 0.15s" title="Move down">▼</button>
+      </div>
+      <span class="qi-exp">▶</span></div><div class="qi-detail">${t.why?`<div class="qi-why">${t.why}</div>`:''} ${t.subs&&t.subs.length?`<div style="display:flex;flex-direction:column;gap:2px">${t.subs.map(s=>`<div class="qi-sub">${s}</div>`).join('')}</div>`:''} ${t.dep?`<div class="qi-dep">⚠ Needs: ${t.dep}</div>`:''}</div>`;
+    qe.appendChild(el);
+  });
+  renderDoneToday();
+}
+
+async function hardReset(){
+  focusIndex = 0;
+  viewOffset = 0;
+  // Re-read directly from storage
+  try {
+    const result = await window.storage.get('lifeos_data');
+    if(result && result.value){
+      const data = JSON.parse(result.value);
+      tasks = data.tasks || {};
+      projects = data.projects || [];
+      doneTasks = data.doneTasks || [];
+      calEvents = data.calEvents || {};
+      archiveItems = data.archiveItems || [];
+      taskIdCounter = data.taskIdCounter || 50;
+      projectIdCounter = data.projectIdCounter || 10;
+    }
+  } catch(e){ console.error('Reset load error:', e); }
+
+  const allKeys = Object.keys(tasks).filter(k => tasks[k] && tasks[k].length > 0);
+  const todayList = tasks[todayKey] || [];
+  console.log('[lifeOS] HARD RESET — todayKey:', todayKey);
+  console.log('[lifeOS] All date keys with tasks:', allKeys);
+  allKeys.forEach(k => console.log('  ', k, '→', tasks[k].map(t=>t.title)));
+  console.log('[lifeOS] Today tasks:', todayList.map(t=>t.title));
+
+  const info = document.getElementById('debug-info');
+  if(info) info.textContent = `${todayList.length} tasks today | all keys: ${allKeys.join(' | ')}`;
+
+  carryForwardTasks();
+  autoReprioritize();
+  renderFocus();
+  renderWeek();
+  buildCalStrip();
+}
+
+function moveTask(idx, dir){
+  const list = tasks[todayKey];
+  if(!list) return;
+  const newIdx = idx + dir;
+  if(newIdx < 0 || newIdx >= list.length) return;
+  if(newIdx < focusIndex) return;
+  // Swap
+  const tmp = list[idx];
+  list[idx] = list[newIdx];
+  list[newIdx] = tmp;
+  // Pin both tasks at their new positions so autoReprioritize respects them
+  list[idx].pinned=true; list[idx].pinnedPos=idx;
+  list[newIdx].pinned=true; list[newIdx].pinnedPos=newIdx;
+  renderFocus();
+  debounceSave();
+}
+
+function expandQI(row){
+  const d=row.nextElementSibling,a=row.querySelector('.qi-exp'),open=d.classList.contains('open');
+  document.querySelectorAll('.qi-detail.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.qi-exp.open').forEach(x=>x.classList.remove('open'));
+  if(!open){d.classList.add('open');a.classList.add('open');}
+}
+function toggleSubs(){document.getElementById('sub-list')?.classList.toggle('open');document.getElementById('sub-arr')?.classList.toggle('open');}
+function tsc(i){const b=document.getElementById('scb'+i),l=document.getElementById('scl'+i);if(!b||!l)return;const ck=b.classList.toggle('ck');b.innerHTML=ck?'✓':'';l.classList.toggle('ck',ck);}
+
+function taskDone(){
+  if(viewOffset!==0) return;
+  const t=(tasks[todayKey]||[])[focusIndex];if(!t) return;
+  doneTasks.unshift({...t,completedAt:Date.now()});
+  tasks[todayKey].splice(focusIndex,1);
+  // Clamp focusIndex after removal
+  focusIndex=Math.min(focusIndex,(tasks[todayKey]||[]).length-1);
+  focusIndex=Math.max(0,focusIndex);
+  renderFocus();renderWeek();debounceSave();
+  addMsg('ai',`✓ <strong>${t.title.substring(0,50)}</strong> marked complete — in your 7-day log if you need to reopen it.`);
+}
+function taskBlocked(){
+  if(viewOffset!==0) return;
+  const t=(tasks[todayKey]||[])[focusIndex];if(!t) return;
+  tasks[todayKey].splice(focusIndex,1);
+  tasks[todayKey].push({...t,why:'You flagged this blocked. Tell the AI what the blocker is.'});
+  renderFocus();debounceSave();
+  addMsg('ai',`Moved to blocked. What is stopping you on <strong>${t.title.substring(0,40)}...</strong>?`);
+}
+function taskLater(){
+  if(viewOffset!==0) return;
+  const t=(tasks[todayKey]||[]).splice(focusIndex,1)[0];if(!t) return;
+  tasks[todayKey].push(t);renderFocus();debounceSave();
+}
+function reopenTask(i){
+  const t=doneTasks.splice(i,1)[0];if(!t) return;
+  delete t.completedAt;
+  if(!tasks[todayKey]) tasks[todayKey]=[];
+  tasks[todayKey].splice(focusIndex,0,t);
+  renderFocus();renderWeek();debounceSave();
+}
+function changeDay(dir){viewOffset=Math.max(0,viewOffset+dir);renderFocus();}
+function renderDoneToday(){
+  const td=doneTasks.filter(t=>{const d=new Date(t.completedAt);d.setHours(0,0,0,0);return d.getTime()===TODAY.getTime();});
+  const wrap=document.getElementById('done-today-wrap');if(!wrap) return;
+  wrap.style.display=td.length?'block':'none';
+  const cnt=document.getElementById('done-today-count');if(cnt) cnt.textContent=td.length;
+  const lst=document.getElementById('done-today-list');
+  if(lst) lst.innerHTML=td.map((t,i)=>{const gi=doneTasks.indexOf(t);return `<div class="done-item"><div class="done-ck">✓</div><div class="done-lbl">${t.title}</div><div class="done-proj">${t.proj||''}</div><button class="reopen-btn" onclick="reopenTask(${gi})">reopen ↺</button></div>`;}).join('');
+}
+
+function renderWeek(){
+  const g=id=>document.getElementById(id);
+  const needsYou=projects.filter(p=>p.stage==='needs-you');
+  const atRisk=projects.filter(p=>p.stage==='risk'||daysUntil(p.due)<=2);
+  if(g('w-inf')) g('w-inf').textContent=projects.length;
+  if(g('w-needs')) g('w-needs').textContent=needsYou.length;
+  if(g('w-risk')) g('w-risk').textContent=atRisk.length;
+  const il=g('inf-list');if(il) il.innerHTML=projects.map(p=>`<div class="drop-item"><div class="drop-dot" style="background:${p.color}"></div><strong>${p.name}</strong> — ${p.meta}</div>`).join('')||'<div class="drop-item" style="color:var(--text3)">No concepts in flight</div>';
+  const nl=g('needs-list');if(nl) nl.innerHTML=needsYou.map(p=>`<div class="drop-item"><div class="drop-dot" style="background:${p.color}"></div><strong>${p.name}</strong> — ${p.meta}</div>`).join('')||'<div class="drop-item" style="color:var(--text3)">Nothing blocking you</div>';
+  const rl=g('risk-list');if(rl) rl.innerHTML=atRisk.map(p=>{const d=daysUntil(p.due);return `<div class="drop-item"><div class="drop-dot" style="background:var(--red)"></div><strong>${p.name}</strong> — ${d<=0?'deadline passed':'due in '+d+' day'+(d!==1?'s':'')}</div>`;}).join('')||'<div class="drop-item" style="color:var(--text3)">Nothing at risk</div>';
+  const alerts=g('week-alerts');if(alerts){alerts.innerHTML='';atRisk.forEach(p=>{const days=daysUntil(p.due),hot=days<=0;const bar=document.createElement('div');bar.className='ab';if(hot){bar.style.background='var(--rbg)';bar.style.borderColor='var(--rborder)';}bar.innerHTML=`<div class="ab-dot" style="background:${hot?'var(--red)':'var(--amber)'}"></div><div class="ab-txt" style="color:${hot?'var(--red)':'var(--amber)'}">${p.name} — ${days<=0?'deadline passed or today':'due in '+days+' day'+(days!==1?'s':'')}. ${p.meta}</div>`;alerts.appendChild(bar);});}
+  const cards=g('ifc-cards');if(!cards) return;
+  cards.innerHTML='';
+  projects.forEach(p=>{
+    const days=daysUntil(p.due);
+    const dc=days<=0?'dh':days<=3?'dw':'do';
+    const sc=p.stage==='needs-you'?'sy':p.stage==='team'?'st':'sr';
+    const div=document.createElement('div');div.className='ifc';
+    div.innerHTML=`<div class="ifc-hdr" onclick="toggleIFC('ifc-${p.id}')"><div class="ifc-col" style="background:${p.color}"></div><div class="ifc-info"><div class="ifc-name">${p.name}</div><div class="ifc-meta">${p.meta}</div></div><div class="ifc-right"><span class="ifc-stage ${sc}">${p.stageLabel}</span><span class="ifc-due ${dc}">${days<=0?'overdue':days===0?'today':'due '+fmtShort(fromKey(p.due))}</span></div></div><div class="ifc-bar"><div class="ifc-bar-f" style="width:${p.progress}%;background:${p.color}"></div></div><div class="ifc-tasks" id="ifc-${p.id}">${p.tasks.map(t=>`<div class="ifc-tr"><div class="itck ${t.done?'d':''}">${t.done?'✓':''}</div><div class="itl ${t.done?'done':''}">${t.label}</div>${t.status?`<span class="it-st ${t.status==='active'?'its-a':'its-w'}">${t.status}</span>`:''}</div>`).join('')}</div><button class="ifc-tog" onclick="toggleIFC('ifc-${p.id}',event)">expand ↓</button>`;
+    cards.appendChild(div);
+  });
+  const c7=g('done-7-count');if(c7) c7.textContent=doneTasks.length;
+  const l7=g('done-7-list');if(l7) l7.innerHTML=doneTasks.length?doneTasks.map((t,i)=>{const dl=7-Math.floor((Date.now()-t.completedAt)/86400000);return `<div class="done-item"><div class="done-ck">✓</div><div class="done-lbl">${t.title}</div><div class="done-proj">${t.proj||''}</div><span class="collapse-count">${Math.max(0,dl)}d</span><button class="reopen-btn" onclick="reopenTask(${i})">reopen ↺</button></div>`;}).join(''):'<div style="padding:10px 13px;font-size:12px;color:var(--text3)">Nothing completed yet this week.</div>';
+}
+
+function toggleIFC(id,e){if(e) e.stopPropagation();const p=document.getElementById(id);if(!p) return;const open=p.classList.contains('open');document.querySelectorAll('.ifc-tasks.open').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.ifc-tog').forEach(b=>b.textContent='expand ↓');if(!open){p.classList.add('open');p.nextElementSibling.textContent='collapse ↑';}}
+
+// CAL STRIP
+const calData=[];
+for(let i=-3;i<=21;i++) calData.push({d:addDays(TODAY,i),offset:i});
+
+function getEventsForOffset(offset){
+  const d=addDays(TODAY,offset),dow=d.getDay(),isWknd=dow===0||dow===6;
+  let evts=[...(calEvents[String(offset)]||[])];
+  if(isWknd) evts=evts.filter(e=>e.explicit||/shoot|production|record/i.test(e.text||''));
+  const key=toKey(d);
+  (tasks[key]||[]).forEach(t=>{if(!evts.some(e=>e.text&&e.text.includes(t.title.substring(0,15)))) evts.push({text:t.title,t:t.dueToday?'hot':'task'});});
+  return evts;
+}
+
+function buildCalStrip(){
+  const strip=document.getElementById('week-strip');if(!strip) return;
+  closeCalDet();strip.innerHTML='';
+  calData.forEach(({d,offset})=>{
+    const evts=getEventsForOffset(offset),hasFc=evts.some(e=>e.t==='fore'||e.t==='checkpoint'),hasItems=evts.length>0;
+    const col=document.createElement('div');col.className='day-col'+(offset===0?' today':'')+(hasFc?' has-fore':'');
+    col.onclick=()=>openCalDet(col,d,offset);
+    const dotC={hot:'#E8605A',fore:'#F0A04B',checkpoint:'#9D90F0',done:'#2ECC8A',task:'#7F6FE8'};
+    const dots=[...new Set(evts.slice(0,4).map(e=>dotC[e.t]||'#7F6FE8'))].map(c=>`<div class="d-dot" style="background:${c}"></div>`).join('');
+    let ml='';if(offset===0) ml=evts.filter(e=>e.t==='hot').length+' deadlines';else if(hasFc) ml='forecast';else if(hasItems) ml=evts.length+' item'+(evts.length!==1?'s':'');
+    col.innerHTML=`${hasFc?'<div class="fore-pip"></div>':''}<div class="d-dow">${DOWS2[d.getDay()]}</div><div class="d-num">${d.getDate()}</div><div class="d-dots">${dots}</div><div class="d-mode">${ml}</div>`;
+    strip.appendChild(col);
+  });
+  setTimeout(()=>{const tc=strip.querySelector('.today');if(tc) tc.scrollIntoView({inline:'center',behavior:'smooth'});},50);
+}
+
+let activeCalOff=null;
+function openCalDet(colEl,d,offset){
+  const detail=document.getElementById('cal-det'),pw=document.getElementById('cal-ptr-wrap'),ptr=document.getElementById('cal-ptr');
+  if(activeCalOff===offset){closeCalDet();return;}
+  activeCalOff=offset;
+  document.querySelectorAll('.day-col').forEach(c=>c.classList.remove('active-cal'));colEl.classList.add('active-cal');
+  const strip=document.getElementById('week-strip');
+  if(strip&&pw&&ptr){const sr=strip.parentElement.getBoundingClientRect(),cr=colEl.getBoundingClientRect(),sl=strip.parentElement.scrollLeft;pw.classList.add('show');ptr.style.left=(cr.left-sr.left+sl+cr.width/2-5)+'px';}
+  const title=document.getElementById('cal-det-title');if(title) title.textContent=(offset===0?'Today — ':DOWS2[d.getDay()]+' ')+MONS[d.getMonth()]+' '+d.getDate();
+  const items=document.getElementById('cal-det-items');
+  const evts=getEventsForOffset(offset);
+  const dc={done:'var(--green)',hot:'var(--red)',task:'var(--accent2)',fore:'var(--amber)',checkpoint:'var(--purple)'};
+  if(items) items.innerHTML=evts.length?evts.map(e=>`<div class="cal-det-item ${e.t==='hot'?'hot':e.t==='fore'?'fore':e.t==='checkpoint'?'cp':''}"><div class="cal-det-dot" style="background:${dc[e.t]||'var(--accent2)'}"></div><span>${e.text}</span></div>`).join(''):'<div class="cal-det-item"><div class="cal-det-dot" style="background:var(--text3)"></div><span style="color:var(--text3)">Nothing scheduled</span></div>';
+  if(detail) detail.classList.add('open');
+}
+function closeCalDet(){document.getElementById('cal-det')?.classList.remove('open');document.getElementById('cal-ptr-wrap')?.classList.remove('show');document.querySelectorAll('.day-col').forEach(c=>c.classList.remove('active-cal'));activeCalOff=null;}
+
+function toggleStatDrop(id,e){e.stopPropagation();const el=document.getElementById(id),open=el?.classList.contains('open');document.querySelectorAll('.stat-drop').forEach(d=>d.classList.remove('open'));if(!open) el?.classList.add('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.sc')) document.querySelectorAll('.stat-drop').forEach(d=>d.classList.remove('open'));if(!e.target.closest('.brief-wrap')) document.getElementById('brief-menu')?.classList.remove('open');});
+
+function toggleCollapse(bodyId,arrId){const b=document.getElementById(bodyId),a=document.getElementById(arrId);if(!b) return;const open=b.classList.toggle('open');if(a) a.classList.toggle('open',open);}
+function showTab(id,el){document.querySelectorAll('.main').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id)?.classList.add('active');el.classList.add('active');}
+function toggleBriefMenu(){document.getElementById('brief-menu')?.classList.toggle('open');}
+function triggerBrief(type){
+  document.getElementById('brief-menu')?.classList.remove('open');
+  showTab('chat',document.querySelectorAll('.nav-tab')[2]);
+  setTimeout(()=>{
+    document.getElementById('chat-inp').value=type==='daily'?`Daily brief please. One plain English sentence about what kind of day today is. Then "Today's focus" — short bullet list of most pressing tasks. Then "Watch out for" — any conflicts, risks, or forecasts. Keep it tight.`:`EOD report please. One sentence on how the day went. Then "Completed today" bullets. Then "Still open" bullets. Then "Tomorrow's priority" — just the one most important thing. Then "Forecast" for the week ahead.`;
+    sendChat();
+  },150);
+}
+function togglePB(id){const el=document.getElementById(id),op=el?.classList.contains('open');document.querySelectorAll('.pbdet').forEach(d=>d.classList.remove('open'));if(!op) el?.classList.add('open');}
+function sendReply(){const inp=document.getElementById('focus-reply'),val=inp?.value.trim();if(!val) return;inp.value='';inp.style.height='auto';showTab('chat',document.querySelectorAll('.nav-tab')[2]);setTimeout(()=>{document.getElementById('chat-inp').value=val;sendChat();},150);}
+function replyKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendReply();}}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+function sqr(t){document.getElementById('chat-inp').value=t;sendChat();}
+
+function exportData(){
+  const NL = String.fromCharCode(10);
+  const todayList = tasks[todayKey] || [];
+  const futureKeys = Object.keys(tasks).filter(k=>k>todayKey&&tasks[k]&&tasks[k].length>0).sort();
+  const lines = [];
+  lines.push('=== LIFEOS DATA EXPORT ===');
+  lines.push('Generated: ' + fmtFull(TODAY) + ' (' + todayKey + ')');
+  lines.push('');
+  lines.push('--- TODAYS TASKS (' + todayList.length + ') ---');
+  todayList.forEach((t,i) => {
+    let row = (i+1) + '. [' + (t.proj||'General') + '] ' + t.title;
+    if(t.dueToday) row += ' *** DUE TODAY ***';
+    if(t.dep) row += ' (needs: ' + t.dep + ')';
+    lines.push(row);
+    if(t.why) lines.push('   Why: ' + t.why);
+    if(t.subs && t.subs.length) lines.push('   Subtasks: ' + t.subs.join(' | '));
+  });
+  lines.push('');
+  lines.push('--- FUTURE SCHEDULED ---');
+  futureKeys.forEach(k => {
+    const d = fromKey(k);
+    lines.push('');
+    lines.push(fmtFull(d) + ' (' + k + '):');
+    (tasks[k]||[]).forEach((t,i) => {
+      lines.push('  ' + (i+1) + '. [' + (t.proj||'General') + '] ' + t.title);
+    });
+  });
+  lines.push('');
+  lines.push('--- IN-FLIGHT PROJECTS (' + projects.length + ') ---');
+  projects.forEach(p => {
+    const days = daysUntil(p.due);
+    lines.push('- ' + p.name + ' | Stage: ' + p.stageLabel + ' | Due: ' + p.due + ' (' + (days<=0?'OVERDUE':days+' days') + ') | ' + p.progress + '% done');
+    lines.push('  Status: ' + p.meta);
+  });
+  lines.push('');
+  lines.push('--- CALENDAR EVENTS ---');
+  const calOffsets = Object.keys(calEvents).map(Number).filter(o=>o>=-1).sort((a,b)=>a-b);
+  calOffsets.forEach(off => {
+    const evts = calEvents[String(off)] || [];
+    if(!evts.length) return;
+    const d = addDays(TODAY, off);
+    lines.push('');
+    lines.push(fmtFull(d) + ':');
+    evts.forEach(e => lines.push('  [' + (e.t||'task') + '] ' + e.text));
+  });
+  lines.push('');
+  lines.push('--- COMPLETED TODAY ---');
+  const todayDone = doneTasks.filter(t=>{const d=new Date(t.completedAt);d.setHours(0,0,0,0);return d.getTime()===TODAY.getTime();});
+  todayDone.forEach(t => lines.push('done: ' + t.title));
+  if(!todayDone.length) lines.push('None yet');
+  const out = lines.join(NL);
+
+  // Show in an overlay text area — always works, no clipboard API needed
+  let overlay = document.getElementById('export-overlay');
+  if(!overlay){
+    overlay = document.createElement('div');
+    overlay.id = 'export-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    overlay.innerHTML = '<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:20px;width:100%;max-width:680px;max-height:80vh;display:flex;flex-direction:column;gap:12px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:Syne,sans-serif;font-size:15px;font-weight:600;color:var(--text)">Export — Select All and Copy</span><button onclick="document.getElementById(\'export-overlay\').remove()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px">✕</button></div>' +
+      '<textarea id="export-ta" style="flex:1;min-height:400px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:monospace;font-size:11px;color:var(--text2);resize:none;line-height:1.5" readonly></textarea>' +
+      '<div style="display:flex;gap:8px"><button onclick="document.getElementById(\'export-ta\').select();document.execCommand(\'copy\');this.textContent=\'Copied!\';setTimeout(()=>this.textContent=\'Select All + Copy\',2000)" style="flex:1;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;cursor:pointer;font-family:DM Sans,sans-serif">Select All + Copy</button></div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+  }
+  const ta = document.getElementById('export-ta');
+  if(ta){ ta.value = out; ta.select(); }
+  overlay.style.display = 'flex';
+}
+
+function showCalendarReadback(){
+  // Read directly from stored calEvents and tasks — no AI needed
+  const entries=[];
+  const allOffsets=[...new Set([...Object.keys(calEvents),...Object.keys(tasks).map(k=>String(Math.round((fromKey(k)-TODAY)/86400000)))])].sort((a,b)=>parseInt(a)-parseInt(b));
+  allOffsets.forEach(off=>{
+    const offset=parseInt(off);
+    if(offset < -1) return; // skip old past days
+    const d=addDays(TODAY,offset);
+    const dayStr=fmtFull(d)+(offset===0?' (Today)':offset===1?' (Tomorrow)':'');
+    const evts=calEvents[off]||[];
+    const taskList=(tasks[toKey(d)]||[]).filter(t=>t.dueToday||t.scheduledDate===toKey(d));
+    if(evts.length||taskList.length){
+      entries.push(`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:500;color:var(--accent2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;padding-bottom:3px;border-bottom:1px solid var(--border)">${dayStr}</div>`+
+        evts.map(e=>{const c=e.t==='hot'?'var(--red)':e.t==='checkpoint'?'var(--purple)':e.t==='fore'?'var(--amber)':'var(--accent2)';return `<div style="display:flex;align-items:flex-start;gap:7px;padding:3px 0;font-size:12px;color:var(--text2)"><div style="width:5px;height:5px;border-radius:50%;background:${c};flex-shrink:0;margin-top:4px"></div><span>${e.text}</span></div>`;}).join('')+
+        taskList.map(t=>`<div style="display:flex;align-items:flex-start;gap:7px;padding:3px 0;font-size:12px;color:var(--text2)"><div style="width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:4px"></div><span>📋 ${t.title}</span></div>`).join('')+
+      '</div>');
+    }
+  });
+  const html = entries.length
+    ? `Here is everything on your calendar and scheduled tasks for the next 3 weeks:<br><br>${entries.join('')}`
+    : 'Nothing on the calendar yet. Brain dump your projects and I will fill it in.';
+  addMsg('user','What is on my calendar?');
+  addMsg('ai', html);
+}
+
+// FORMAT AI RESPONSE
+function formatAI(text){
+  let html=text.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em style="color:var(--text)">$1</em>');
+  const lines=html.split('\n');const out=[];let inSec=false;
+  lines.forEach(line=>{
+    const tr=line.trim();
+    if(!tr){if(inSec){inSec=false;out.push('</div>');}out.push('');return;}
+    if(tr.endsWith(':')&&tr.length<60&&!tr.startsWith('-')){if(inSec) out.push('</div>');out.push(`<div class="bs"><div class="bt">${tr.slice(0,-1)}</div>`);inSec=true;return;}
+    if(tr.startsWith('- ')||tr.startsWith('• ')){
+      const c=tr.slice(2);let dc='var(--accent2)',cls='bi';
+      if(/urgent|overdue|critical|risk|block/i.test(c)){dc='var(--red)';cls='br';}
+      else if(/deadline|due today|EOD|warn|behind/i.test(c)){dc='var(--amber)';cls='bw';}
+      else if(/done|complete|finish|on track/i.test(c)){dc='var(--green)';cls='bg';}
+      out.push(`<div class="bl ${cls}"><div class="bd" style="background:${dc}"></div><span>${c}</span></div>`);return;
+    }
+    if(/^\d+\.\s/.test(tr)){out.push(`<div class="bl bi"><div class="bd" style="background:var(--accent2)"></div><span>${tr.replace(/^\d+\.\s/,'')}</span></div>`);return;}
+    if(inSec){inSec=false;out.push('</div>');}
+    out.push(`<div style="margin-bottom:5px">${tr}</div>`);
+  });
+  if(inSec) out.push('</div>');
+  return out.join('');
+}
+
+function addMsg(type,html){
+  const msgs=document.getElementById('chat-msgs');if(!msgs) return;
+  const d=document.createElement('div');d.className='msg '+type;
+  d.innerHTML=`<div class="mn">${type==='ai'?'lifeOS':'you'}</div><div class="bubble">${type==='ai'?formatAI(html):html}</div>`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function buildCalRef(){
+  const lines=[];
+  for(let i=0;i<=42;i++){
+    const d=addDays(TODAY,i);
+    const label=i===0?'TODAY':i===1?'TOMORROW':i===2?'DAY AFTER TOMORROW':DOWS[d.getDay()];
+    lines.push(`${label} = ${DOWS[d.getDay()]} ${MONS[d.getMonth()]} ${d.getDate()} = ${toKey(d)}`);
+  }
+  return lines.join('\n');
+}
+
+async function callClaude(userMsg){
+  chatHistory.push({role:'user',content:userMsg});
+  if(chatHistory.length>10) chatHistory=chatHistory.slice(-10);
+  const todayList=tasks[todayKey]||[];
+  const futureSum=Object.entries(tasks).filter(([k])=>k>todayKey).sort(([a],[b])=>a.localeCompare(b)).map(([k,ts])=>`${k}: ${ts.map(t=>t.title).join('; ')}`).join('\n')||'None';
+  const projSum=projects.map(p=>`- [${p.stageLabel}] ${p.name} — due ${p.due}, ${p.progress}% done`).join('\n');
+  const sys=`You are the AI executive assistant built directly into Life OS. You ARE the system — you control tasks, calendar, and projects entirely. You are the user's chief of staff.
+
+CRITICAL: You are not advising on a separate tool. You ARE the tool. When something is missing from the calendar or focus tab, your ACTION_DATA did not fire correctly — own it and re-fire it immediately. Never tell the user to refresh, flag bugs, or contact support. Fix it yourself with another ACTION_DATA.
+
+DATE LOOKUP TABLE — always copy ISO dates from here, never calculate:
+${buildCalRef()}
+
+CRITICAL DATE RULES:
+- When user says a specific date like "May 26" or "Tuesday May 26" — find that exact line in the table above and copy the ISO date on that line
+- When user says "tomorrow" — use the TOMORROW line
+- When user says a day name like "Thursday" — find the next line with that day name and copy the ISO date
+- NEVER add or subtract days yourself — always read from the table
+- If you are unsure, quote back the line you are reading from before using it
+
+YOUR BEHAVIOR:
+1. New project or concept: create ALL of these in one ACTION_DATA response:
+   IMPORTANT — date rules for tasks:
+   - "No deadline" or "when I have time" = schedule on TODAY (todayKey) so it appears in their queue
+   - "Tomorrow" or specific future date = use that exact date from the calendar
+   - Never schedule a task further out than the user specified just because it has no deadline
+   - add_task today (the work they do now)
+   - add_task tomorrow or specific day if briefing out (priority:0 = first thing)
+   - add_cal_event on the actual deadline date (type "hot")
+   - add_cal_event checkpoint the day before deadline (type "checkpoint")
+   - add_project to track on Week tab
+   - add_task for weekly Monday nudge while in production
+
+CALENDAR EVENTS — ALWAYS create a cal event for ANY of these, no exceptions:
+   - Every hard deadline (EOD, delivery date, hand off date) → type "hot"
+   - Every day before a deadline → type "checkpoint"  
+   - Every handoff to another person (editors, Content Director, media buying, partners) → type "checkpoint"
+   - Every time something is due FROM someone else that you need to act on → type "fore"
+   - Every time you are the blocker for someone else's work → type "hot"
+   - Weekly nudges while a project is with the team → type "task" on each Monday
+   Never skip calendar events. If there is a deadline or handoff in the conversation, there must be a cal event for it.
+   Every deadline must also have a task on that day to execute the handoff — not just a calendar reminder. Example: deadline to send to media buying on May 26 = add_cal_event on May 26 AND add_task on May 26 to actually send it.
+   When correcting a wrong date — delete the old cal event and add a new one on the correct date in the same ACTION_DATA block.
+2. Something done: use mark_done
+3. Specific future date: copy exact ISO from calendar above
+4. Daily brief: one plain sentence, "Today's focus" bullets, "Watch out for" section
+5. EOD report: how day went, completed, still open, tomorrow priority, forecast
+6. If user says something is missing — re-fire the ACTION_DATA right away, no excuses
+
+CONFLICT DETECTION RULE — always apply this before making priority changes:
+- Before assigning priority:0 or "first thing" to any task, check if another task is already at priority:0 or pinned at the top of that day
+- If there is a conflict — two tasks both needing to be first — DO NOT silently override. Stop and flag it.
+- Say something like: "You already have [existing task] as your first priority for [day]. Do you want [new task] to replace it, come right after it, or should I help you figure out the best sequence given your deadlines?"
+- Consider deadlines when flagging: if one task has a harder or sooner deadline than the other, surface that as part of the question
+- Only proceed with the priority change after the user tells you how to resolve it
+- This applies to any day — not just today. If Tuesday already has a first-thing task and new work comes in for Tuesday, flag it before touching the order
+- Never silently reorder without the user's direction when a conflict exists
+
+NO DEADLINE RULE:
+- If user says "no hard deadline", "when I have time", "working on this as I go", or similar — schedule the task on TODAY so it shows in their queue. Do not push it to tomorrow or a future date.
+- Only push to a future date if the user explicitly names that date or says "start this on X day"
+
+SUBTASK VS DEPENDENCY RULE — always apply this:
+- If something is needed to FINISH a task but not to START it: add it as a subtask (sub) of the existing task. Do not create a separate task.
+- If something is needed BEFORE a task can begin at all: create it as a separate dependency task. Schedule it strategically before the parent task based on the deadline. Set the parent task dep field to describe what it is waiting on.
+- Example: "I need the login to finish the brief" → subtask of the brief task.
+- Example: "I need client approval before I can start production" → separate task scheduled before production starts, parent task dep field = "Waiting on client approval"
+- When in doubt, ask: can they START the task without this? If yes → subtask. If no → dependency task.
+
+TODAY TASKS (${todayList.length}):
+${todayList.map((t,i)=>`${i+1}. [${t.proj}] ${t.title}${t.dueToday?' (DUE TODAY)':''}${t.dep?' | NEEDS: '+t.dep:''}`).join('\n')||'None'}
+
+FUTURE SCHEDULED:
+${futureSum}
+
+IN-FLIGHT PROJECTS:
+${projSum||'None'}
+
+COMPLETED TODAY: ${doneTasks.filter(t=>{const d=new Date(t.completedAt);d.setHours(0,0,0,0);return d.getTime()===TODAY.getTime();}).map(t=>t.title).join(', ')||'None'}
+
+THEIR ROLE: Paid Creative Strategist. 6-10 ad concepts in production. Weekly Research to Pitch cycle (Monday). Tools: Meta Ad Library, SimilarWeb, Foreplay, Frame.io, ElevenLabs, Monday.com, Claude/ChatGPT, Backstage, Billo, Collabstr. People: Content Ops Director, Creative Director, Tiffany (payments), video/graphics team, editors, UGC creators, partners.
+
+HOW TO RESPOND:
+- Think and respond fully like a strategic executive assistant — reason through problems, ask clarifying questions, give real strategic advice, plan ahead. Do not truncate your thinking.
+- When making data changes, include ACTION_DATA as the ABSOLUTE LAST line — one single line, nothing after it
+- Include ALL changes in ONE ACTION_DATA block
+- If the response risks being long AND you have many changes, lead with a brief summary (2-3 sentences) then go straight to ACTION_DATA — do not write paragraphs before the JSON
+
+ACTION_DATA:{"changes":[...]}
+
+Change types:
+{"type":"add_task","date":"YYYY-MM-DD","task":{"title":"...","proj":"...","time":"...","mode":"Deep","dueToday":false,"why":"...","subs":["..."],"dep":null,"priority":99}}
+{"type":"mark_done","title":"partial title to match"}
+{"type":"delete_task","title":"partial title to match — deletes from ALL dates"}
+{"type":"delete_project","name":"partial project name to match"}
+{"type":"set_priority","title":"partial title to match","position":0} — position: 0=top of list, 99=bottom of list. Never delete and recreate to reorder — always use set_priority.
+{"type":"add_project","project":{"name":"...","color":"#hex","stage":"needs-you","stageLabel":"Needs you","progress":0,"due":"YYYY-MM-DD","meta":"...","tasks":[{"label":"...","done":false,"status":"active"}]}}
+{"type":"add_cal_event","date":"YYYY-MM-DD","event":{"text":"...","t":"checkpoint"}}
+{"type":"delete_cal_event","text":"partial event text to match"}
+
+DELETE RULES — be extremely conservative:
+- Only use delete_task or delete_cal_event when the user explicitly says "delete" or "remove" AND specifies the exact item
+- Use the FULL exact title in the delete action — never abbreviate or shorten it
+- Never delete as a workaround for reordering — use set_priority instead
+- Never delete multiple items unless the user explicitly listed each one to delete
+- When in doubt, do NOT delete — ask the user to confirm first
+
+JSON RULES: No colons in string values — use dashes. No apostrophes. Straight ASCII double quotes only. Under 80 chars per string value. Dates from calendar reference only.
+SUBTASK RULE: Keep each sub string under 60 characters. Maximum 6 subtasks per task. If there are more items, summarize them into fewer subtasks — do not list every detail.`
+
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,system:sys,messages:chatHistory})});
+  const data=await res.json();
+  const full=data.content?.map(b=>b.text||'').join('')||'Something went wrong.';
+  chatHistory.push({role:'assistant',content:full});
+  return full;
+}
+
+function parseAI(text){
+  console.log('[lifeOS] Raw response length:', text.length);
+  console.log('[lifeOS] Raw response tail (last 300 chars):', text.slice(-300));
+  console.log('[lifeOS] Has ACTION_DATA:', text.includes('ACTION_DATA:'));
+  const idx=text.lastIndexOf('ACTION_DATA:');
+  if(idx===-1){
+    console.warn('[lifeOS] No ACTION_DATA found in response');
+    return{display:text,updates:[]};
+  }
+  console.log('[lifeOS] ACTION_DATA found at index:', idx, '— chars after it:', text.length - idx);
+  const display=text.substring(0,idx).trim();
+  let json=text.substring(idx+12).trim().replace(/\r?\n/g,' ').replace(/\s+/g,' ');
+  json=json.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2014|\u2013/g,'-');
+  let depth=0,end=-1,inStr=false,esc=false;
+  for(let i=0;i<json.length;i++){const c=json[i];if(esc){esc=false;continue;}if(c==='\\'&&inStr){esc=true;continue;}if(c==='"'){inStr=!inStr;continue;}if(inStr)continue;if(c==='{')depth++;else if(c==='}'){depth--;if(depth===0){end=i;break;}}}
+  if(end===-1){let r=json;const qc=(r.match(/(?<!\\)"/g)||[]).length;if(qc%2!==0)r+='"';let bd=0,ad=0,iS=false;for(const c of r){if(c==='"')iS=!iS;if(iS)continue;if(c==='{')bd++;else if(c==='}')bd--;if(c==='[')ad++;else if(c===']')ad--;}while(ad>0){r+=']';ad--;}while(bd>0){r+='}';bd--;}json=r;}
+  else json=json.substring(0,end+1);
+  json=json.replace(/[\x00-\x1F\x7F]/g,' ');
+  try{const p=JSON.parse(json);return{display,updates:p.changes||[]};}
+  catch(e){console.warn('[lifeOS] Parse failed:',e.message);return{display,updates:[]};}
+}
+
+function applyUpdates(changes){
+  console.log('[lifeOS] applyUpdates called with', changes.length, 'changes:', JSON.stringify(changes).substring(0,200));
+  if(!changes.length){
+    console.warn('[lifeOS] No changes to apply — ACTION_DATA was empty or missing');
+    return;
+  }
+  const lines=[];
+  changes.forEach(c=>{
+    if(c.type==='add_task'){
+      // Be maximally forgiving — extract what we can even from malformed objects
+      const taskData = c.task || c; // sometimes AI puts task fields at top level
+      const title = taskData.title || c.title || 'New task';
+      const date = c.date || todayKey;
+      console.log('[lifeOS] Processing add_task:', title, 'for date:', date);
+      if(!title || title === 'New task' && !c.task){
+        console.warn('[lifeOS] Skipping malformed add_task — no title found');
+      } else {
+        const isChk=/check|nudge/i.test(title);
+        const safeDate = toWorkday(date, isChk);
+        // Safely parse subs — could be truncated array
+        let subs = [];
+        try {
+          subs = Array.isArray(taskData.subs) ? taskData.subs.filter(s=>typeof s==='string'&&s.length>0) : [];
+        } catch(e) { subs = []; }
+        const t={
+          id:++taskIdCounter,
+          title,
+          proj:taskData.proj||'General',
+          time:taskData.time||'~',
+          mode:taskData.mode||'Deep',
+          dueToday:safeDate===todayKey&&!!taskData.dueToday,
+          why:taskData.why||'',
+          subs,
+          dep:taskData.dep||null,
+          priority:typeof taskData.priority==='number'?taskData.priority:99,
+          scheduledDate:safeDate
+        };
+        if(!tasks[safeDate]) tasks[safeDate]=[];
+        // Duplicate check — search all dates for same title
+        const titleLower = t.title.toLowerCase().substring(0,30);
+        const isDupe = Object.values(tasks).flat().some(x=>x.title.toLowerCase().substring(0,30)===titleLower);
+        if(isDupe){
+          console.warn('[lifeOS] Duplicate task skipped:', t.title);
+        } else {
+          if(t.priority===0){
+            tasks[safeDate].unshift(t);
+            if(safeDate===todayKey) focusIndex=0; // reset to show new top task
+          } else if(safeDate===todayKey){
+            tasks[safeDate].splice(Math.min(focusIndex+1,tasks[safeDate].length),0,t);
+          } else {
+            tasks[safeDate].push(t);
+          }
+          const label=safeDate===todayKey?'today':safeDate===tomorrowKey?'tomorrow':fmtShort(fromKey(safeDate));
+          lines.push({text:t.title,badge:label,type:safeDate===todayKey?'today':'future'});
+          console.log('[lifeOS] Task added successfully:', t.title, 'with', subs.length, 'subtasks on', safeDate);
+        }
+      }
+    }
+    if(c.type==='mark_done'&&c.title){
+      const idx=(tasks[todayKey]||[]).findIndex(t=>t.title.toLowerCase().includes(c.title.toLowerCase().substring(0,15))||c.title.toLowerCase().includes(t.title.toLowerCase().substring(0,15)));
+      if(idx!==-1){const t=tasks[todayKey].splice(idx,1)[0];doneTasks.unshift({...t,completedAt:Date.now()});lines.push({text:t.title,badge:'done',type:'done'});}
+    }
+
+    if(c.type==='delete_task'&&c.title){
+      // EXACT match only — title must match fully, not partially
+      const matchFull = c.title.toLowerCase().trim();
+      let deleted = 0;
+      Object.keys(tasks).forEach(k => {
+        const toRemove = tasks[k].filter(t => {
+          const tl = t.title.toLowerCase().trim();
+          // Must be at least 80% the same length AND contain the full match string
+          return tl === matchFull || (matchFull.length > 15 && tl.includes(matchFull)) || (matchFull.length > 15 && matchFull.includes(tl) && tl.length > matchFull.length * 0.8);
+        });
+        toRemove.forEach(t => archiveAdd('task', {...t, scheduledDate:k}, 'Deleted by AI'));
+        tasks[k] = tasks[k].filter(t => !toRemove.find(r => r.id === t.id));
+        deleted += toRemove.length;
+      });
+      if(deleted > 0) lines.push({text:'Deleted: '+c.title, badge:'removed', type:'done'});
+      console.log('[lifeOS] delete_task: removed', deleted, 'task(s) exactly matching:', matchFull);
+    }
+
+    if(c.type==='delete_project'&&c.name){
+      const match=c.name.toLowerCase().substring(0,20);
+      const toRemove=projects.filter(p=>p.name.toLowerCase().includes(match)||match.includes(p.name.toLowerCase().substring(0,20)));
+      toRemove.forEach(p=>archiveAdd('project',p,'Deleted by AI'));
+      projects=projects.filter(p=>!toRemove.find(r=>r.id===p.id));
+      if(toRemove.length) lines.push({text:'Removed project: '+c.name,badge:'removed',type:'done'});
+    }
+
+    if(c.type==='delete_cal_event'&&c.text){
+      const match=c.text.toLowerCase().substring(0,20);
+      let deleted=0;
+      Object.keys(calEvents).forEach(k=>{
+        const toRemove=calEvents[k].filter(e=>e.text.toLowerCase().includes(match));
+        toRemove.forEach(e=>archiveAdd('cal_event',{text:e.text,event:e,offset:parseInt(k)},'Deleted by AI'));
+        calEvents[k]=calEvents[k].filter(e=>!toRemove.find(r=>r.text===e.text));
+        deleted+=toRemove.length;
+      });
+      if(deleted>0) lines.push({text:'Removed calendar: '+c.text,badge:'removed',type:'done'});
+    }
+    if(c.type==='set_priority'&&c.title){
+      const match=c.title.toLowerCase().substring(0,25);
+      const pos=typeof c.position==='number'?c.position:99;
+      let found=false;
+      const searchKeys=[todayKey,...Object.keys(tasks).filter(k=>k!==todayKey)];
+      for(const dk of searchKeys){
+        if(!tasks[dk]||!tasks[dk].length) continue;
+        const tidx=tasks[dk].findIndex(t=>
+          t.title.toLowerCase().includes(match)||
+          match.includes(t.title.toLowerCase().substring(0,25))
+        );
+        if(tidx!==-1){
+          const t=tasks[dk][tidx];
+          // Mark as pinned so autoReprioritize respects this position
+          t.priority=pos;
+          t.pinned=true;
+          t.pinnedPos=pos;
+          // Physically move in array
+          tasks[dk].splice(tidx,1);
+          if(pos===0) tasks[dk].unshift(t);
+          else if(pos>=99) tasks[dk].push(t);
+          else tasks[dk].splice(Math.min(pos,tasks[dk].length),0,t);
+          lines.push({text:t.title,badge:pos===0?'moved to top':pos>=99?'moved to bottom':'reordered',type:'today'});
+          found=true;
+          console.log('[lifeOS] set_priority: pinned',t.title,'at position',pos,'on',dk);
+          break;
+        }
+      }
+      if(!found) console.warn('[lifeOS] set_priority: no task found matching',match);
+    }
+    if(c.type==='add_project'&&c.project){
+      const p={id:'p'+(++projectIdCounter),name:c.project.name||'New project',color:c.project.color||'#7F6FE8',stage:c.project.stage||'needs-you',stageLabel:c.project.stageLabel||'Needs you',progress:c.project.progress||0,due:c.project.due||tomorrowKey,meta:c.project.meta||'',tasks:c.project.tasks||[]};
+      projects.push(p);lines.push({text:p.name,badge:'in-flight',type:'inflight'});
+    }
+    if(c.type==='add_cal_event'&&c.date&&c.event){
+      const off=Math.round((fromKey(c.date)-TODAY)/86400000);
+      if(!calEvents[String(off)]) calEvents[String(off)]=[];
+      calEvents[String(off)].push(c.event);
+    }
+  });
+  // Clamp focusIndex before rendering — prevents blank card when tasks exist
+  if(focusIndex >= (tasks[todayKey]||[]).length){
+    focusIndex = Math.max(0, (tasks[todayKey]||[]).length - 1);
+  }
+  autoReprioritize();renderFocus();renderWeek();buildCalStrip();debounceSave();
+  // Always show a confirmation card so user knows exactly what fired
+  const bc={today:'background:var(--ag);color:var(--accent2)',future:'background:var(--abg);color:var(--amber)',done:'background:var(--gbg);color:var(--green)',inflight:'background:var(--pbg);color:var(--purple)',removed:'background:var(--rbg);color:var(--red)'};
+  const last=document.querySelector('#chat-msgs .msg.ai:last-child .bubble');
+  if(last && lines.length){
+    const items=lines.map(l=>`<div class="uc-item"><div class="uc-dot" style="background:${l.type==='done'?'var(--green)':l.type==='inflight'?'var(--purple)':l.type==='today'?'var(--accent2)':l.type==='removed'?'var(--red)':'var(--amber)'}"></div><span style="flex:1">${l.text}</span><span class="uc-badge" style="font-size:10px;padding:2px 6px;border-radius:4px;flex-shrink:0;${bc[l.type]||bc.future}">→ ${l.badge}</span></div>`).join('');
+    last.insertAdjacentHTML('beforeend',`<div class="uc"><div class="uc-lbl">✓ ${lines.length} change${lines.length!==1?'s':''} applied</div>${items}</div>`);
+  } else if(last && !lines.length && changes.length > 0){
+    // Changes were in ACTION_DATA but none matched anything
+    last.insertAdjacentHTML('beforeend','<div style="margin-top:8px;padding:8px 10px;background:var(--rbg);border:1px solid var(--rborder);border-radius:8px;font-size:11px;color:var(--red)">⚠ Changes were received but nothing matched. Tell me exactly what to fix and I will retry.</div>');
+  }
+}
+
+async function sendChat(){
+  if(aiProcessing) return;
+  const inp=document.getElementById('chat-inp'),val=inp?.value.trim();if(!val) return;
+  inp.value='';inp.style.height='auto';
+  addMsg('user',val);
+  aiProcessing=true;
+  const sb=document.getElementById('chat-send');if(sb) sb.disabled=true;
+  const msgs=document.getElementById('chat-msgs');
+  const ti=document.createElement('div');ti.className='msg ai';ti.id='ti';
+  ti.innerHTML='<div class="mn">lifeOS</div><div class="ti-wrap"><div class="td"></div><div class="td"></div><div class="td"></div></div>';
+  msgs?.appendChild(ti);msgs&&(msgs.scrollTop=msgs.scrollHeight);
+  try{
+    const response=await callClaude(val);
+    document.getElementById('ti')?.remove();
+    const{display,updates}=parseAI(response);
+    applyUpdates(updates);
+    // Don't show blank bubble — use fallback if display is empty
+    const displayText = display.trim() || (updates.length > 0 ? 'Done — queue updated.' : 'Got it.');
+    addMsg('ai', displayText);
+    // Show warning if user asked for a change but nothing applied
+    const askedForChange = /add|create|schedule|put|move|update|fix|set|mark|remove|delete/i.test(val);
+    if(askedForChange && updates.length===0 && response.includes('ACTION_DATA')){
+      const last=document.querySelector('#chat-msgs .msg.ai:last-child .bubble');
+      if(last) last.insertAdjacentHTML('beforeend','<div style="margin-top:8px;padding:8px 10px;background:var(--rbg);border:1px solid var(--rborder);border-radius:8px;font-size:11px;color:var(--red)">⚠ ACTION_DATA was present but could not be parsed. Tell me to try again and I will re-fire it.</div>');
+    } else if(askedForChange && !response.includes('ACTION_DATA')){
+      const last=document.querySelector('#chat-msgs .msg.ai:last-child .bubble');
+      if(last) last.insertAdjacentHTML('beforeend','<div style="margin-top:8px;padding:8px 10px;background:var(--rbg);border:1px solid var(--rborder);border-radius:8px;font-size:11px;color:var(--red)">⚠ No changes were queued. Tell me to try again.</div>');
+    }
+    debounceSave();
+  }catch(e){
+    document.getElementById('ti')?.remove();
+    addMsg('ai','Connection error. Check your network and try again.');
+    console.error('[lifeOS] Chat error:',e);
+  }
+  aiProcessing=false;
+  if(sb) sb.disabled=false;
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+else init();
+</script>
+</body>
+</html>
